@@ -3,6 +3,8 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#F4F2E9" />
+<script>(function(){try{var t=localStorage.getItem("autoloop-theme");if(!t){t=(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light";}if(t==="dark"){document.documentElement.setAttribute("data-theme","dark");}}catch(e){}})();</script>
 <title>autoloop-goal — 让 AI 干活，不再漂移</title>
 <meta name="description" content="autoloop-goal 是一个 AI Agent 目标执行与验收工作台。给目标，Agent 执行，脚本先验，文件核对，可选复核，最后由你拍板。" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2311130F'/%3E%3Cpath d='M25 16a9 9 0 1 1-2.6-6.3' fill='none' stroke='%23C9FF4A' stroke-width='3'/%3E%3Cpath d='M22.5 6v5h-5' fill='none' stroke='%23C9FF4A' stroke-width='3'/%3E%3C/svg%3E" />
@@ -588,7 +590,9 @@ h2{font-size:clamp(36px,4.4vw,60px);line-height:1.1;letter-spacing:-.05em;font-w
   .nav-inner{height:64px;}
   .brand{font-size:17px;}
   .brand .beta{display:none;}
-  .nav-actions .btn-dark{height:38px;padding:0 13px;font-size:11px;}
+  .nav-actions .btn-dark{display:none;}
+  .icon-btn,.lang-btn{height:38px;}
+  .icon-btn{width:38px;}
   .hero{padding:52px 0 44px;}
   .hero h1{font-size:clamp(42px,11.5vw,62px);}
   .hero-sub{font-size:15px;line-height:1.75;}
@@ -619,7 +623,7 @@ h2{font-size:clamp(36px,4.4vw,60px);line-height:1.1;letter-spacing:-.05em;font-w
   .step p{max-width:none;}
   .step .mini{padding-top:16px;}
   .bento{grid-template-columns:1fr;gap:12px;}
-  .b1,.b2,.b3,.b4,.b5,.b6{grid-column:span 1;min-height:0;}
+  .b1,.b2,.b3,.b4,.b5,.b6,.b7{grid-column:span 1;min-height:0;}
   .b1,.b2{padding:24px;}
   .b1 h3,.b2 h3{font-size:27px;}
   .b1 .k,.b2 .k{margin-bottom:28px;}
@@ -646,6 +650,123 @@ h2{font-size:clamp(36px,4.4vw,60px);line-height:1.1;letter-spacing:-.05em;font-w
   .footer-top{flex-direction:column;gap:28px;}
   .footer-links{gap:34px;}
   .footer-bottom{align-items:flex-start;flex-direction:column;}
+}
+
+
+/* ===== 主题 / 语言切换 ===== */
+.icon-btn{
+  width:40px;height:40px;border:1px solid var(--line);border-radius:50%;
+  display:inline-flex;align-items:center;justify-content:center;color:var(--ink);
+  transition:background .2s ease,border-color .2s ease,transform .2s ease;
+}
+.icon-btn:hover{background:rgba(17,19,15,.05);transform:translateY(-1px);}
+.theme-icon{font-size:15px;line-height:1;}
+.lang-btn{
+  height:40px;padding:0 13px;border:1px solid var(--line);border-radius:999px;
+  font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:var(--ink);
+  transition:background .2s ease,border-color .2s ease;
+}
+.lang-btn:hover{background:rgba(17,19,15,.05);}
+
+/* 零 Token 亮点卡 */
+.b7{
+  grid-column:span 12;min-height:0;padding:32px 34px;display:grid;grid-template-columns:.92fr 1.08fr;
+  gap:34px;align-items:center;background:var(--dark);border-color:#2A332A;color:var(--white);
+}
+.b7::after{
+  content:"";position:absolute;right:-90px;top:-120px;width:280px;height:280px;border-radius:50%;
+  background:radial-gradient(circle,rgba(201,255,74,.18),rgba(201,255,74,0) 70%);pointer-events:none;
+}
+.b7 > *{position:relative;z-index:1;}
+.b7 .k{color:#929D90;margin-bottom:16px;}
+.b7 h3{font-size:30px;line-height:1.18;letter-spacing:-.04em;color:var(--white);margin:0 0 12px;}
+.b7 p{color:#A6B1A3;max-width:520px;}
+.b7 .zero-chip{
+  display:inline-flex;align-items:center;gap:7px;margin-top:18px;padding:6px 9px;border:1px solid #3A453A;
+  border-radius:999px;font-family:var(--mono);font-size:9px;letter-spacing:.1em;color:var(--lime);
+}
+.b7 .zero-chip i{width:5px;height:5px;border-radius:50%;background:var(--lime);display:block;}
+.b7-grid{display:flex;flex-direction:column;gap:10px;}
+.b7-item{
+  display:grid;grid-template-columns:30px 76px 1fr;gap:12px;align-items:baseline;
+  border-top:1px solid #263026;padding-top:11px;
+}
+.b7-item:first-child{border-top:0;padding-top:0;}
+.b7-item .no{font-family:var(--mono);font-size:9px;color:#6F7D6D;}
+.b7-item b{font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:var(--lime);font-weight:500;}
+.b7-item span:last-child{font-size:11.5px;line-height:1.7;color:#A6B1A3;}
+
+/* 夜间模式：变量 + 硬编码颜色覆盖 */
+html[data-theme="dark"]{
+  color-scheme:dark;
+  --paper:#0C100C;
+  --paper-2:#111711;
+  --ink:#F2F5EC;
+  --muted:#A2AC9D;
+  --line:#2A332A;
+}
+html[data-theme="dark"] body::before{opacity:.07;mix-blend-mode:soft-light;}
+html[data-theme="dark"] .nav{background:rgba(12,16,12,.84);border-bottom-color:rgba(255,255,255,.12);}
+html[data-theme="dark"] .nav-links{color:#C7D1C2;}
+html[data-theme="dark"] .nav-links a::after{background:var(--lime);}
+html[data-theme="dark"] .nav-burger{border-color:var(--line);}
+html[data-theme="dark"] .brand-mark{background:#1A201A;color:var(--lime);}
+html[data-theme="dark"] .nav .btn-dark,
+html[data-theme="dark"] .hero .btn-dark,
+html[data-theme="dark"] .edition .btn-dark,
+html[data-theme="dark"] .install-actions .btn-dark{background:var(--lime);color:var(--dark);}
+html[data-theme="dark"] .btn-lime,
+html[data-theme="dark"] .live-chip,
+html[data-theme="dark"] .hl-lime,
+html[data-theme="dark"] .hero h1 .mark,
+html[data-theme="dark"] .article-kicker .tag{color:var(--dark);}
+html[data-theme="dark"] .btn-ghost{color:var(--ink);border-color:rgba(255,255,255,.24);}
+html[data-theme="dark"] .btn-ghost:hover{background:rgba(255,255,255,.06);}
+html[data-theme="dark"] .cta .btn-dark{background:var(--white);color:var(--dark);}
+html[data-theme="dark"] .cta .btn-dark:hover{background:#ECF1E4;}
+html[data-theme="dark"] .hero-grid{
+  background-image:linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px);
+}
+html[data-theme="dark"] .eyebrow{color:#A7B2A2;}
+html[data-theme="dark"] .hero-sub{color:#B7C1B2;}
+html[data-theme="dark"] .problem-card{background:rgba(255,255,255,.03);}
+html[data-theme="dark"] .problem-card:hover{background:rgba(255,255,255,.06);border-color:#3A453A;}
+html[data-theme="dark"] .problem-card .icon{background:#1A211A;}
+html[data-theme="dark"] .problem-card:nth-child(2) .icon{background:rgba(201,255,74,.18);}
+html[data-theme="dark"] .step .mini-tag,
+html[data-theme="dark"] .b3 .badge,
+html[data-theme="dark"] .b4 .badge,
+html[data-theme="dark"] .b5 .badge,
+html[data-theme="dark"] .b6 .local-tags span,
+html[data-theme="dark"] .agent-pill,
+html[data-theme="dark"] .edition-tag,
+html[data-theme="dark"] .use-tag,
+html[data-theme="dark"] .install-meta span{
+  background:rgba(255,255,255,.05);color:#C3CDBD;border-color:var(--line);
+}
+html[data-theme="dark"] .b-card{background:rgba(255,255,255,.03);}
+html[data-theme="dark"] .b1{background:var(--dark);}
+html[data-theme="dark"] .b2{background:var(--lime);color:#1B230F;}
+html[data-theme="dark"] .b6{background:rgba(255,255,255,.03);}
+html[data-theme="dark"] .use-card{background:rgba(255,255,255,.03);}
+html[data-theme="dark"] .use-card:hover{background:rgba(255,255,255,.06);}
+html[data-theme="dark"] .use-card .quote{color:#DDE5D7;}
+html[data-theme="dark"] .edition{background:rgba(255,255,255,.03);}
+html[data-theme="dark"] .edition-list li{color:#C8D1C2;}
+html[data-theme="dark"] .edition-list li::before{color:var(--lime);}
+html[data-theme="dark"] .article-card{background:#121712;}
+html[data-theme="dark"] .article-note{color:#A2AC9D;}
+html[data-theme="dark"] .faq-q .plus{color:#A2AC9D;}
+html[data-theme="dark"] .step .arrow{color:#7F8A7D;}
+html[data-theme="dark"] .install-card{background:#111711;border-color:rgba(255,255,255,.2);}
+html[data-theme="dark"] .install-code{background:#090D09;color:#C8D1C2;border-color:#263026;}
+html[data-theme="dark"] .install-close{color:#A2AC9D;}
+
+@media (max-width:760px){
+  .b7{grid-column:span 1;grid-template-columns:1fr;padding:24px;gap:20px;}
+  .b7 h3{font-size:26px;}
+  .b7-item{grid-template-columns:28px 1fr;gap:3px 10px;}
+  .b7-item span:last-child{grid-column:2;}
 }
 
 /* reveal */
@@ -693,6 +814,8 @@ h2{font-size:clamp(36px,4.4vw,60px);line-height:1.1;letter-spacing:-.05em;font-w
       <a href="#faq">FAQ</a>
     </nav>
     <div class="nav-actions">
+      <button class="icon-btn" type="button" id="themeToggle" aria-label="切换夜间模式" title="切换夜间模式"><span class="theme-icon" id="themeIcon">☾</span></button>
+      <button class="lang-btn" type="button" id="langToggle" aria-label="切换到英文">EN</button>
       <a class="btn btn-ghost" href="#start"><span>快速开始</span></a>
       <a class="btn btn-dark" href="#start"><span>开始使用</span><span class="arr">↗</span></a>
       <button class="nav-burger" type="button" aria-label="打开菜单" aria-expanded="false"><span></span></button>
@@ -1009,6 +1132,20 @@ h2{font-size:clamp(36px,4.4vw,60px);line-height:1.1;letter-spacing:-.05em;font-w
         </div>
         <div class="local-tags">
           <span>本地存储</span><span>Your API key</span><span>Your CLI agent</span><span>No vendor lock-in</span>
+        </div>
+      </article>
+
+      <article class="b-card b7" data-reveal>
+        <div>
+          <span class="k">06 / Zero-token execution</span>
+          <h3>命令型 Agent 和 Mock Agent，<br>不花 token 也能跑。</h3>
+          <p>不是所有任务都值得调用大模型。脚本、巡检、定时检查、通知可以交给 command 型 Agent；需要演示或联调时，用 Mock Agent 离线跑通整条链路。AutoLoop 只负责调度、留痕和失败上报。</p>
+          <span class="zero-chip"><i></i><span>NO LLM · NO TOKEN</span></span>
+        </div>
+        <div class="b7-grid">
+          <div class="b7-item"><span class="no">01</span><b>COMMAND</b><span>把本地命令或脚本直接挂成 Agent；退出码和输出就是结果。</span></div>
+          <div class="b7-item"><span class="no">02</span><b>MOCK</b><span>不接模型也能模拟 Agent 回复，适合演示、联调和冒烟测试。</span></div>
+          <div class="b7-item"><span class="no">03</span><b>0 TOKEN</b><span>定时表单检查、日志巡检、文件变化监听，长期跑也不烧 token。</span></div>
         </div>
       </article>
     </div>
@@ -1364,7 +1501,7 @@ h2{font-size:clamp(36px,4.4vw,60px);line-height:1.1;letter-spacing:-.05em;font-w
       var done = function(){
         var label = copyBtn.querySelector('span');
         var old = label.textContent;
-        label.textContent = '已复制';
+        label.textContent = document.documentElement.lang === 'en' ? 'Copied' : '已复制';
         copyBtn.disabled = true;
         setTimeout(function(){ label.textContent = old; copyBtn.disabled = false; }, 1600);
       };
@@ -1384,6 +1521,339 @@ h2{font-size:clamp(36px,4.4vw,60px);line-height:1.1;letter-spacing:-.05em;font-w
       }
     });
   }
+})();
+
+
+/* ===== 主题切换 ===== */
+(function(){
+  var btn = document.getElementById('themeToggle');
+  var icon = document.getElementById('themeIcon');
+  if(!btn || !icon) return;
+  var key = 'autoloop-theme';
+  function get(){
+    return document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+  }
+  function labels(){
+    var en = document.documentElement.lang === 'en';
+    var dark = get() === 'dark';
+    var text = en ? (dark ? 'Switch to light mode' : 'Switch to dark mode') : (dark ? '切换到日间模式' : '切换到夜间模式');
+    btn.setAttribute('aria-label', text);
+    btn.setAttribute('title', text);
+    icon.textContent = dark ? '☀' : '☾';
+  }
+  function apply(mode, save){
+    if(mode === 'dark'){
+      document.documentElement.setAttribute('data-theme','dark');
+    } else {
+      document.documentElement.removeAttribute('data-theme');
+    }
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if(meta) meta.setAttribute('content', mode === 'dark' ? '#0C100C' : '#F4F2E9');
+    if(save){ try { localStorage.setItem(key, mode); } catch(e) {} }
+    labels();
+  }
+  btn.addEventListener('click', function(){
+    apply(get() === 'dark' ? 'light' : 'dark', true);
+  });
+  apply(get(), false);
+  window.__autoloopThemeLabels = labels;
+})();
+
+/* ===== 中英文切换 ===== */
+(function(){
+  var I18N = {
+  "autoloop-goal — 让 AI 干活，不再漂移": "autoloop-goal — Make AI work, without drift.",
+  "autoloop-goal v0.20 · 目标工作台已上线": "autoloop-goal v0.20 · Goal workbench is live",
+  "看看它怎么跑": "See how it runs",
+  "产品": "Product",
+  "工作方式": "How it works",
+  "能力": "Capabilities",
+  "场景": "Use cases",
+  "版本": "Editions",
+  "文章": "Article",
+  "快速开始": "Quick start",
+  "开始使用": "Get started",
+  "让 AI 干活，": "Make AI work,",
+  "不再漂移。": "without drift.",
+  "autoloop-goal 是一个": "autoloop-goal is a",
+  "目标执行与验收工作台": "goal execution and acceptance workbench",
+  "。你给目标，Agent 在后台执行；脚本先验，文件核对，可选复核；最后由你看到证据再拍板。": ". You set the goal; the Agent executes in the background. Scripts verify first, files are checked, optional review follows, and you make the final call after seeing the evidence.",
+  "看它怎么跑": "See how it runs",
+  "查看快速开始": "View quick start",
+  "本地优先": "Local-first",
+  "接入已有 Agent": "Works with your Agent",
+  "不锁定模型": "No model lock-in",
+  "概览": "Overview",
+  "目标": "Goals",
+  "自动化任务": "Automations",
+  "执行记录": "Runs",
+  "待拍板": "Awaiting decision",
+  "工作区": "Workspace",
+  "Mock 请求台": "Mock console",
+  "设置": "Settings",
+  "本地服务运行中": "Local service running",
+  "3 个进行中 · 2 个等待你": "3 in progress · 2 waiting for you",
+  "新建目标": "New goal",
+  "微信公众号文章阅读量提升": "WeChat article readership growth",
+  "第 4 轮": "Round 4",
+  "证据 3/3": "Evidence 3/3",
+  "打回 2 次": "Sent back 2×",
+  "脚本通过 · 等待人工确认": "Scripts passed · awaiting human confirmation",
+  "产品复盘 PPT 交付": "Product retro deck delivery",
+  "执行中": "Running",
+  "第 2 轮": "Round 2",
+  "12 页": "12 slides",
+  "复核中": "Under review",
+  "Agent 正在整理数据来源": "Agent is assembling data sources",
+  "4399 公开页 UV 增长实验": "4399 public page UV growth experiment",
+  "未达成": "Missed",
+  "第 1 轮": "Round 1",
+  "差 18%": "18% short",
+  "有证据": "Evidence attached",
+  "目标未过线 · 保留全过程": "Target missed · full history retained",
+  "等待你拍板": "Awaiting your decision",
+  "不刷量，把单篇阅读量从 1,200 做到 2,000；标题、正文、数据来源必须一致。": "No bots. Take a single article from 1,200 to 2,000 reads; headline, body, and sources must agree.",
+  "证据": "Evidence",
+  "拍板": "Decision",
+  "C1 标题与正文一致": "C1 Headline matches body",
+  "· 脚本检查通过": "· Script check passed",
+  "C2 数据来源可追溯": "C2 Sources traceable",
+  "· 3 条原始链接": "· 3 original links",
+  "C3 发布包完整": "C3 Publish package complete",
+  "· 封面、正文、标签": "· Cover, body, tags",
+  "可选复核 · 已完成": "Optional review · complete",
+  "· 只读检查": "· Read-only check",
+  "轮次 4 / 4": "Round 4 / 4",
+  "上一轮因“标题承诺高于证据”被打回。本轮已补一段数据说明，等待你最终判断。": "The last round was sent back because the headline promised more than the evidence showed. This round adds a data note; awaiting your final call.",
+  "本轮证据已存档": "Evidence archived for this round",
+  "脚本结果、检查命令、输出和变更清单都记在本轮 run 目录。拍板后归档这一版。": "Script results, check commands, outputs, and the change list are recorded in this round's run directory. Approval archives this version.",
+  "复核结论（可选）：有保留地通过": "Review note (optional): pass with reservations",
+  "结构完整，数据可追溯；标题仍比正文证据强一点。建议保留原题，或在开头补一句数据口径。": "Structure is complete and sources are traceable; the headline still slightly outruns the body. Keep the original headline, or add a line defining the data.",
+  "脚本验收": "Script acceptance",
+  "3/3 通过": "3/3 passed",
+  "人工确认": "Human confirmation",
+  "等你决定": "Waiting for you",
+  "通过并归档": "Approve and archive",
+  "打回重跑": "Send back and rerun",
+  "最近执行 13:04": "Last run 13:04",
+  "目标工作台 · 界面示意": "Goal workbench · UI mockup",
+  "每轮状态与证据都有记录": "Every round's state and evidence are recorded",
+  "4 道关": "4 gates",
+  "目标 → 执行 → 验收 → 拍板": "Goal → Execute → Verify → Decide",
+  "3 类检查": "3 check types",
+  "命令 / 指标 / 文件": "Command / metric / file",
+  "工作台不依赖云端控制台": "The workbench doesn't depend on a cloud console",
+  "逐轮留痕": "Round-by-round trace",
+  "每轮有记录，可回看": "Every round is recorded and reviewable",
+  "适配你已经在用的 Agent": "Works with the Agent you already use",
+  "Agent 不缺能力，": "Agents don't lack capability.",
+  "缺的是一套交付纪律。": "They lack delivery discipline.",
+  "它能写、能改、能跑命令。但一到长任务，麻烦从来不是“会不会”，而是“到底做完了没有、做成什么样、谁说了算”。": "It can write, edit, and run commands. But on long tasks, the problem is never \"can it?\"; it's \"is it actually done, what does done look like, and who decides?\"",
+  "目标会漂移": "Goals drift",
+  "聊到第十轮，Agent 已经忘了最初要什么。你在追过程，它在追上下文。": "By round ten, the Agent has forgotten the original ask. You're chasing the process; it's chasing context.",
+  "完成靠嘴说": "Done is just a claim",
+  "“已经搞定”之后，没人能指出交付物在哪、检查过什么、哪一版才算数。": "After \"done\", nobody can point to the deliverable, what was checked, or which version counts.",
+  "拍板没依据": "No basis for a decision",
+  "你只能看到一段总结，看不到证据。通过像赌博，打回也不知道该让它改哪。": "You see a summary, not the evidence. Approval feels like a bet; sending it back gives no clear target for revision.",
+  "AI 可以执行。": "AI can execute.",
+  "但不该": "But it shouldn't",
+  "自己宣布成功。": "declare its own success.",
+  "autoloop-goal 设计原则 · 完成必须可被检查": "autoloop-goal design principle · Completion must be checkable",
+  "一句目标，四道关。": "One goal, four gates.",
+  "不是把一句话丢给 Agent 然后祈祷。autoloop-goal 把“完成”拆成可以被检查、被拒绝、被重跑的过程。": "This isn't throwing a sentence at an Agent and hoping. autoloop-goal turns \"done\" into a process that can be checked, rejected, and rerun.",
+  "定义目标": "Define the goal",
+  "目标说明、工作目录、检查命令、通过条件写成契约。说不清的，先不让它开工。": "Goal statement, working directory, check commands, and pass conditions become a contract. If it can't be stated clearly, it doesn't start.",
+  "交给 Agent": "Hand it to the Agent",
+  "Agent 在真实工作目录里执行、跑命令、产出文件；支持会话回读的 Agent 会留下过程记录。": "The Agent works in a real directory, runs commands, and produces files. Agents with session replay leave a process trail.",
+  "先验收": "Verify first",
+  "脚本、指标、文件按目标配置逐项核对。执行 Agent 不能给自己发合格证；需要第二意见时，可再跑一次只读复核。": "Scripts, metrics, and files are checked against the goal config. The executing Agent can't grade its own work; when a second opinion is needed, a read-only review can run again.",
+  "你来拍板": "You decide",
+  "看到证据再决定：通过并归档，或打回重跑。打回原因会自动进入下一轮。": "See the evidence, then approve and archive, or send it back. The reason for sending it back feeds the next round automatically.",
+  "不是另一个聊天框。": "Not another chat box.",
+  "聊天框负责“说”，autoloop-goal 负责“交付”。目标、证据、可选复核、拍板，长在一张工作台上。": "A chat box talks; autoloop-goal delivers. Goals, evidence, optional review, and decisions live on one workbench.",
+  "目标契约": "Goal contract",
+  "把一句模糊的话，写成可执行、可检查的目标：目标说明、工作目录、检查命令、通过条件。交付物在执行后按变更清单核对。": "Turn a vague sentence into an executable, checkable goal: statement, working directory, check commands, pass conditions. Deliverables are checked against a change list after execution.",
+  "公众号阅读量提升": "WeChat readership growth",
+  "不刷量 / 不伪造截图": "No bots / no fake screenshots",
+  "阅读量": "Reads",
+  "标题一致 / 来源可追溯": "Headline matches / sources traceable",
+  "证据记录": "Evidence record",
+  "每次执行留下 run、evidence 和验收脚本；iCode 下另有变更清单，能回到改了哪些文件、用什么工具、什么时候发生。": "Every run leaves behind run, evidence, and acceptance scripts; under iCode there's also a change list showing which files changed, with which tools, and when.",
+  "可选复核": "Optional review",
+  "脚本先跑；需要第二意见时，再让 Agent 只读复核。复核与脚本分开，但仍用你配置的同一个 Agent，不替代脚本判定。": "Scripts run first; when a second opinion is needed, the Agent does a read-only review. Review is separate from scripts but uses the same Agent you configured, and never replaces script judgment.",
+  "人工拍板": "Human decision",
+  "通过、打回、写原因。关键节点必须有人签字，不让自动化替你做最终决定。": "Approve, send back, write the reason. A person must sign off at key gates; automation doesn't make the final call.",
+  "轮次账本": "Round ledger",
+  "第几轮、脚本结果、为什么被打回、下一轮带了什么原因，一眼看完。": "Which round, script results, why it was sent back, and what reason carried into the next round—all at a glance.",
+  "本地优先，不锁定模型。": "Local-first, no model lock-in.",
+  "工作台数据留在自己的机器上，Agent 用你已经在用的那一个。autoloop-goal 不替你选模型，也不主动上传工作区；Agent 调模型时的数据流向由它自己决定。": "Workbench data stays on your machine, and the Agent is the one you already use. autoloop-goal doesn't choose a model or upload your workspace; data flow during model calls is controlled by your Agent.",
+  "本地存储": "Local storage",
+  "可验收的目标，": "Checkable goals,",
+  "不限于代码。": "not just code.",
+  "只要一件事能被描述成目标、能被检查、需要人来拍板，它就可以进入 autoloop-goal。": "If something can be described as a goal, checked, and signed off by a person, it can run in autoloop-goal.",
+  "内容运营": "Content operations",
+  "“把单篇阅读量从 1,200 做到 2,000，不刷量，标题与正文数据一致。”": "\"Take a single article from 1,200 to 2,000 reads; no bots; headline and body data must agree.\"",
+  "验收：阅读指标 / 来源链接 / 发布包文件": "Acceptance: read metrics / source links / publish package",
+  "产品交付": "Product delivery",
+  "复盘 PPT 一次做对": "Get the retro deck right the first time",
+  "“把这轮复盘做成 12 页 PPT，每个结论必须能追到 run.json。”": "\"Turn this retro into a 12-slide deck; every conclusion must trace back to run.json.\"",
+  "验收：页数 / 数据来源 / 文件可打开": "Acceptance: slide count / data sources / files open",
+  "增长实验": "Growth experiments",
+  "4399 公开页 UV 200": "4399 public page UV 200",
+  "“把公开页当日 UV 做到 200，记录来源，不伪造后台截图。”": "\"Reach 200 daily UV on the public page, record sources, and don't fake analytics screenshots.\"",
+  "验收：当日 UV / 渠道证据 / 归因说明": "Acceptance: daily UV / channel evidence / attribution notes",
+  "重复运营": "Recurring operations",
+  "每周竞品监控": "Weekly competitor monitoring",
+  "“每周手动跑一次竞品更新摘要，附 5 条原文链接，缺一条就算未完成。”": "\"Run a weekly competitor update summary by hand, with 5 source links; missing one means incomplete.\"",
+  "验收：条目数 / 原文链接 / 执行时间": "Acceptance: item count / source links / run time",
+  "先把问题": "Get the questions",
+  "问清楚。": "straight first.",
+  "如果你还在判断它是不是又一个 Agent 壳，下面几条应该能帮你快速排除。": "If you're still wondering whether this is just another Agent shell, these answers should settle it quickly.",
+  "autoloop-goal 和普通 AI Agent 有什么区别？": "How is autoloop-goal different from a regular AI Agent?",
+  "普通 Agent 负责执行，autoloop-goal 负责“执行完之后算不算完成”。它把目标、证据、可选复核和人工拍板放在同一条流程里。你可以继续用原来的 Agent，只是多了一层验收工作台。": "A regular Agent executes; autoloop-goal decides whether execution counts as done. It puts goals, evidence, optional review, and human sign-off in one flow. Keep your existing Agent—you just add an acceptance workbench.",
+  "autoloop 会把数据上传吗？": "Does autoloop upload my data?",
+  "工作台默认本地运行，目标、轮次、证据文件落在本机，不依赖云端控制台。Agent 调模型时，提示词和它读到的文件是否上传，取决于你选的 CLI Agent 和模型服务商。": "The workbench runs locally by default; goals, rounds, and evidence files stay on your machine and don't depend on a cloud console. When the Agent calls a model, whether prompts and files it reads are uploaded depends on the CLI Agent and model provider you choose.",
+  "现在是什么阶段？": "What stage is this at?",
+  "早期版本，核心是目标工作台和脚本验收闭环。目标定时、交付物哈希快照、非 iCode 的变更账本、Agent 中途提问仍在迭代。适合愿意自己部署、自己接 Agent 的团队先用起来。": "Early version. The core is the goal workbench and the script-based acceptance loop. Scheduled goals, deliverable hash snapshots, change ledgers beyond iCode, and mid-run Agent questions are still iterating. Best for teams willing to deploy it and connect their own Agent.",
+  "精神码农 / AI SOLOOK": "Spirit Coder / AI SOLOOK",
+  "AutoLoop-goal 让你的 Agent 目标不再漂移": "AutoLoop-goal keeps your Agent's goals from drifting",
+  "这不是产品说明，是一份折腾记录：从“许愿式开发”、目标 v1/v2 一路返工，到最后用轻 loop + 外部 verifier 跑通，还附了一个日活 UV 200 的真实目标案例。": "This isn't a product brochure; it's a build log—from wish-driven development and goal v1/v2 rework to a working light loop + external verifier, with a real goal case that reached 200 daily UV.",
+  "读原文": "Read the article",
+  "如果这篇对你有用，欢迎在文章末尾打赏作者。打赏在公众号内完成，本站不参与收款。": "If this was useful, you can tip the author at the end of the article. Tips happen inside WeChat; this site doesn't handle payments.",
+  "社区版自己跑。": "The community edition runs on your own.",
+  "团队版": "The team edition",
+  "一起跑": "runs together.",
+  "同一个目标引擎，两种交付方式。个人从社区版开始；需要成员、角色和席位时，再申请团队版。": "One goal engine, two delivery modes. Start with the community edition; apply for the team edition when you need members, roles, and seats.",
+  "永久免费": "Free forever",
+  "社区版": "Community edition",
+  "单用户本地 Web，MIT 许可，可离线部署。适合个人先把自己的目标跑起来。": "Single-user local web app, MIT licensed, deployable offline. A good way to get your own goals running first.",
+  "目标执行、脚本验收、人工拍板闭环": "Goal execution, script acceptance, and human sign-off loop",
+  "自带模型 Key，不锁定模型": "Bring your own model key, no model lock-in",
+  "MIT 许可，代码可审计、可修改": "MIT license; code is auditable and modifiable",
+  "单用户、本地数据，不依赖云端账号": "Single user, local data, no cloud account required",
+  "去 GitHub 拿源码": "Get the source on GitHub",
+  "社区版不含成员、席位与团队后台。装好后在浏览器打开本地工作台即可。": "The community edition has no members, seats, or team admin. After install, open the local workbench in your browser.",
+  "邀请制 · 席位授权": "Invite-only · seat licensing",
+  "私有包，面向需要多人协作的团队。成员、授权、角色与席位统一管理。": "A private package for teams that need multi-user collaboration. Members, authorization, roles, and seats managed in one place.",
+  "成员长期身份，可停用与轮换": "Long-lived member identities, deactivatable and rotatable",
+  "RBAC 权限与席位授权": "RBAC permissions and seat licensing",
+  "成员后台，团队内可追责": "Member admin, with accountability inside the team",
+  "保留完整发证工具与团队测试": "Full licensing tools and team tests retained",
+  "填写飞书申请表": "Open the Feishu form",
+  "匿名填写 · 无需登录": "Anonymous · no login required",
+  "申请表请填写团队名称、规模、使用场景、部署方式和希望接入的 Agent 工具。团队版不公开分发。": "Tell us your team name, size, use case, deployment mode, and the Agent tools you want to connect. The team edition is not publicly distributed.",
+  "把下一个目标，": "Your next goal,",
+  "交给": "handed to",
+  "从一句目标开始。跑完，拿证据来见你。你只需要在最后一页做决定。": "Start with one goal. When it finishes, it brings the evidence. You only decide on the last page.",
+  "让 Agent 帮我装": "Have an Agent install it",
+  "社区版 · GitHub": "Community · GitHub",
+  "团队版 · 表单申请": "Team edition · form",
+  "社区版 MIT · 永久免费；团队版私有包 · 席位授权": "Community MIT · free forever; team edition private package · seat licensing",
+  "把这段发给你的 Agent。": "Send this to your Agent.",
+  "本项目是 Python 版：优先用本地离线包；没有包时从官方 GitHub 仓库安装。不装 Node；它会在本机读说明、初始化并跑验证，遇到权限或系统改动会先问你。": "This is the Python edition: prefer a local offline package; if you don't have one, install from the official GitHub repo. No Node. It will read the instructions on your machine, initialize, and run verification, and will ask before permissions or system changes.",
+  "离线优先": "Offline-first",
+  "无 Node": "No Node",
+  "复制提示词": "Copy prompt",
+  "安装器不会替你登录 Agent；模型和 API Key 仍用你自己的配置。": "The installer won't log in to your Agent; models and API keys stay in your own config.",
+  "让 AI 按目标干活，": "Make AI work toward a goal,",
+  "干完拿证据说话。": "and back it with evidence.",
+  "社区版 GitHub ↗": "Community GitHub ↗",
+  "团队版表单申请 ↗": "Team edition form ↗",
+  "公众号原文 ↗": "WeChat article ↗",
+  "离线安装": "Offline install",
+  "回到顶部 ↑": "Back to top ↑",
+  "目标执行与验收工作台 · 界面示意不构成交付承诺": "Goal execution and acceptance workbench · UI mockup, not a delivery commitment",
+  "命令型 Agent 和 Mock Agent，不花 token 也能跑。": "Command and Mock Agents: zero-token execution.",
+  "不是所有任务都值得调用大模型。脚本、巡检、定时检查、通知可以交给 command 型 Agent；需要演示或联调时，用 Mock Agent 离线跑通整条链路。AutoLoop 只负责调度、留痕和失败上报。": "Not every task needs an LLM. Scripts, checks, scheduled scans, and notifications can run through a command Agent; for demos or integration work, a Mock Agent exercises the whole chain offline. AutoLoop handles scheduling, records, and failure reporting.",
+  "把本地命令或脚本直接挂成 Agent；退出码和输出就是结果。": "Wire a local command or script in as an Agent; exit code and output are the result.",
+  "不接模型也能模拟 Agent 回复，适合演示、联调和冒烟测试。": "Simulate Agent replies without a model—good for demos, integration, and smoke tests.",
+  "定时表单检查、日志巡检、文件变化监听，长期跑也不烧 token。": "Scheduled form checks, log scans, and file watchers run indefinitely without burning tokens.",
+  "命令型 Agent 和 Mock Agent，": "Command and Mock Agents,",
+  "不花 token 也能跑。": "zero-token execution.",
+  "autoloop-goal 是一个 AI Agent 目标执行与验收工作台。给目标，Agent 执行，脚本先验，文件核对，可选复核，最后由你拍板。": "autoloop-goal is an AI Agent goal execution and acceptance workbench. You set the goal, the Agent executes, scripts verify first, files are checked, optional review follows, and you make the final call.",
+  "已复制": "Copied",
+  "公众号文章阅读量提升": "WeChat article readership growth",
+  "第 4 / 4 轮": "Round 4 / 4"
+};;
+  var PROMPT_EN = "You are installing autoloop-goal (Python edition) on this machine for me. Finish the install and run the verification.\n\nPrefer the local offline package I give you; if you have one, ask me for the full path first. If not, install from the official GitHub repo https://github.com/Zhoubaochen/autoloop-goal. Do not download from any other site, and do not install the Node edition.\n\nThen follow the instructions in the repo or package:\n1. Confirm Python 3.8+ is available (python or py on Windows, python3 on Linux). If not, stop and tell me; do not install Python yourself.\n2. If there is an offline package, unzip it to a fixed directory; otherwise clone the official repo. Confirm the directory contains autoloop/, examples/, and bin/; read the README section for this OS first, then follow it.\n3. Initialize config: copy examples/config.example.json to ~/.agent-autoloop/config.json; on Windows, %USERPROFILE%\\.agent-autoloop\\config.json. Back up any existing directory; do not overwrite my data.\n4. Start: Linux / Kylin use ./autoloop.sh start; Windows use .\\autoloop.ps1 start; then request /v1/health and confirm it returns 200.\n5. Detect available CLI Agents (iCode / opencode / Claude Code / Codex) and report: version, install directory, data directory, access URL, detected Agents, and how to add the first goal.\n\nDo not log in to any account for me, and do not read or copy credentials. Ask me before admin rights, system config changes, symlinks, systemd, or overwriting my data directory.\nIf you hit port conflicts, permission, or dependency errors, give me the exact error and a fix first; do not delete my data directory.";
+  var ATTR_EN = {
+    'autoloop-goal 首页':'autoloop-goal home',
+    '主导航':'Main navigation',
+    '打开菜单':'Open menu',
+    '关闭':'Close'
+  };
+  var langBtn = document.getElementById('langToggle');
+  var lang = 'zh';
+  try { if(localStorage.getItem('autoloop-lang') === 'en') lang = 'en'; } catch(e) {}
+  var originals = new WeakMap();
+  var attrOriginals = new WeakMap();
+  var promptBox = document.getElementById('installPrompt');
+  var promptZh = promptBox ? promptBox.textContent : '';
+  var meta = document.querySelector('meta[name="description"]');
+  var metaZh = meta ? meta.getAttribute('content') : '';
+  function norm(s){ return s.replace(/\s+/g,' ').trim(); }
+  function translateNode(node){
+    if(!originals.has(node)) originals.set(node, node.nodeValue);
+    var orig = originals.get(node);
+    if(lang === 'zh'){
+      if(node.nodeValue !== orig) node.nodeValue = orig;
+      return;
+    }
+    var m = orig.match(/^(\s*)([\s\S]*?)(\s*)$/);
+    if(!m) return;
+    var key = norm(m[2]);
+    var val = I18N[key];
+    node.nodeValue = val ? (m[1] + val + m[3]) : orig;
+  }
+  function walk(){
+    var root = document.body;
+    if(!root) return;
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+      acceptNode:function(n){
+        if(!n.nodeValue || !n.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+        var p = n.parentElement;
+        if(!p || p.closest('script,style,pre,textarea')) return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    while(walker.nextNode()) translateNode(walker.currentNode);
+  }
+  function translateAttrs(){
+    document.querySelectorAll('[aria-label]').forEach(function(el){
+      if(el.id === 'themeToggle' || el.id === 'langToggle') return;
+      if(!attrOriginals.has(el)) attrOriginals.set(el, el.getAttribute('aria-label'));
+      var orig = attrOriginals.get(el);
+      el.setAttribute('aria-label', lang === 'en' ? (ATTR_EN[orig] || orig) : orig);
+    });
+  }
+  function setLang(next){
+    lang = next === 'en' ? 'en' : 'zh';
+    document.documentElement.lang = lang === 'en' ? 'en' : 'zh-CN';
+    try { localStorage.setItem('autoloop-lang', lang); } catch(e) {}
+    walk();
+    translateAttrs();
+    if(langBtn){
+      langBtn.textContent = lang === 'en' ? '中文' : 'EN';
+      langBtn.setAttribute('aria-label', lang === 'en' ? 'Switch to Chinese' : '切换到英文');
+    }
+    if(promptBox) promptBox.textContent = lang === 'en' ? PROMPT_EN : promptZh;
+    document.title = lang === 'en' ? 'autoloop-goal — Make AI work, without drift.' : 'autoloop-goal — 让 AI 干活，不再漂移';
+    if(meta){
+      meta.setAttribute('content', lang === 'en' ? (I18N[metaZh] || metaZh) : metaZh);
+    }
+    if(window.__autoloopThemeLabels) window.__autoloopThemeLabels();
+    setTimeout(function(){
+      document.querySelectorAll('.faq-item.open .faq-a').forEach(function(p){
+        p.style.maxHeight = (p.scrollHeight + 8) + 'px';
+      });
+    }, 120);
+  }
+  if(langBtn){
+    langBtn.addEventListener('click', function(){
+      setLang(lang === 'en' ? 'zh' : 'en');
+    });
+  }
+  setLang(lang);
 })();
 
 /* ===== 年份 ===== */
