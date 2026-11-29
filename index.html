@@ -1,0 +1,1393 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>autoloop-goal — 让 AI 干活，不再漂移</title>
+<meta name="description" content="autoloop-goal 是一个 AI Agent 目标执行与验收工作台。给目标，Agent 执行，脚本先验，文件核对，可选复核，最后由你拍板。" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2311130F'/%3E%3Cpath d='M25 16a9 9 0 1 1-2.6-6.3' fill='none' stroke='%23C9FF4A' stroke-width='3'/%3E%3Cpath d='M22.5 6v5h-5' fill='none' stroke='%23C9FF4A' stroke-width='3'/%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://miaoda.feishu.cn" />
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Space+Grotesk:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700;900&family=Noto+Serif+SC:wght@600;700&display=swap" />
+<style>
+/* ===== 基础 ===== */
+:root{
+  --paper:#F4F2E9;
+  --paper-2:#ECE9DE;
+  --ink:#11130F;
+  --muted:#6D7166;
+  --line:#D8D4C6;
+  --lime:#C9FF4A;
+  --lime-deep:#A8E62E;
+  --dark:#0C100C;
+  --dark-2:#141914;
+  --dark-line:#263026;
+  --white:#FBFAF4;
+  --blue:#9AB8FF;
+  --radius:24px;
+  --sans:"Space Grotesk","Noto Sans SC",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  --serif:"Noto Serif SC","Songti SC",serif;
+  --mono:"Space Grotesk","SFMono-Regular",Consolas,monospace;
+}
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  margin:0;
+  background:var(--paper);
+  color:var(--ink);
+  font-family:var(--sans);
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+  overflow-x:hidden;
+}
+body::before{
+  content:"";
+  position:fixed;
+  inset:0;
+  z-index:9999;
+  pointer-events:none;
+  opacity:.13;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='.38'/%3E%3C/svg%3E");
+  mix-blend-mode:multiply;
+}
+::selection{background:var(--lime);color:var(--ink);}
+a{color:inherit;text-decoration:none;}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;}
+img,svg{display:block;}
+.wrap{width:min(1240px,calc(100% - 64px));margin:0 auto;}
+.mono{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;}
+
+/* ===== 顶部条 ===== */
+.topbar{
+  background:var(--dark);
+  color:var(--white);
+  font-size:12px;
+  letter-spacing:.02em;
+  padding:11px 0;
+  position:relative;
+  z-index:60;
+}
+.topbar-inner{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;text-align:center;}
+.topbar .dot{width:6px;height:6px;border-radius:50%;background:var(--lime);box-shadow:0 0 12px rgba(201,255,74,.8);}
+.topbar a{color:var(--lime);border-bottom:1px solid rgba(201,255,74,.35);padding-bottom:1px;}
+.topbar a:hover{border-color:var(--lime);}
+
+/* ===== 导航 ===== */
+.nav{
+  position:sticky;top:0;z-index:55;
+  background:rgba(244,242,233,.82);
+  backdrop-filter:blur(18px) saturate(120%);
+  -webkit-backdrop-filter:blur(18px) saturate(120%);
+  border-bottom:1px solid rgba(17,19,15,.12);
+}
+.nav-inner{height:74px;display:flex;align-items:center;justify-content:space-between;gap:24px;}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;letter-spacing:-.035em;}
+.brand-mark{
+  width:32px;height:32px;border-radius:9px;background:var(--ink);color:var(--lime);
+  display:flex;align-items:center;justify-content:center;flex:0 0 auto;
+}
+.brand-mark svg{width:19px;height:19px;}
+.brand .beta{
+  font-family:var(--mono);font-size:9px;letter-spacing:.12em;color:var(--muted);
+  border:1px solid var(--line);border-radius:999px;padding:3px 6px;margin-left:2px;
+}
+.nav-links{display:flex;align-items:center;gap:28px;font-size:13px;color:#3F433A;}
+.nav-links a{position:relative;padding:4px 0;}
+.nav-links a::after{
+  content:"";position:absolute;left:0;bottom:-2px;width:0;height:2px;background:var(--ink);transition:width .25s ease;
+}
+.nav-links a:hover::after{width:100%;}
+.nav-actions{display:flex;align-items:center;gap:10px;}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:9px;
+  height:44px;padding:0 18px;border-radius:999px;font-size:13px;font-weight:600;
+  transition:transform .2s ease,background .2s ease,color .2s ease,box-shadow .2s ease;
+  white-space:nowrap;
+}
+.btn:hover{transform:translateY(-1px);}
+.btn-dark{background:var(--ink);color:var(--white);box-shadow:0 8px 24px rgba(17,19,15,.14);}
+.btn-dark:hover{background:#262B22;box-shadow:0 12px 30px rgba(17,19,15,.2);}
+.btn-lime{background:var(--lime);color:var(--ink);box-shadow:0 10px 28px rgba(168,230,46,.2);}
+.btn-lime:hover{background:#D6FF71;}
+.btn-ghost{color:var(--ink);border:1px solid rgba(17,19,15,.22);}
+.btn-ghost:hover{background:rgba(17,19,15,.04);}
+.btn .arr{font-family:var(--mono);font-size:13px;}
+.nav-burger{display:none;width:42px;height:42px;border:1px solid var(--line);border-radius:50%;align-items:center;justify-content:center;}
+.nav-burger span{display:block;width:16px;height:2px;background:var(--ink);position:relative;}
+.nav-burger span::before,.nav-burger span::after{content:"";position:absolute;left:0;width:16px;height:2px;background:var(--ink);}
+.nav-burger span::before{top:-6px;}
+.nav-burger span::after{top:6px;}
+
+/* ===== 英雄区 ===== */
+.hero{position:relative;padding:74px 0 58px;overflow:hidden;}
+.hero-bg{
+  position:absolute;inset:0;pointer-events:none;
+  background:
+    radial-gradient(600px 420px at 78% 38%,rgba(201,255,74,.22),transparent 68%),
+    radial-gradient(500px 380px at 18% 18%,rgba(154,184,255,.14),transparent 72%);
+}
+.hero-grid{
+  position:absolute;inset:0;pointer-events:none;opacity:.42;
+  background-image:linear-gradient(rgba(17,19,15,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(17,19,15,.055) 1px,transparent 1px);
+  background-size:54px 54px;
+  mask-image:linear-gradient(to bottom,black 0%,rgba(0,0,0,.7) 55%,transparent 95%);
+}
+.hero-inner{position:relative;display:grid;grid-template-columns:1.02fr .98fr;gap:50px;align-items:center;}
+.eyebrow{display:flex;align-items:center;gap:12px;color:#4E5348;}
+.eyebrow-line{width:36px;height:2px;background:var(--lime-deep);display:block;}
+.hero h1{
+  font-size:clamp(48px,6.5vw,86px);
+  line-height:1.04;letter-spacing:-.055em;font-weight:900;
+  margin:20px 0 24px;
+}
+.hero h1 .mark{
+  display:inline-block;background:var(--lime);padding:0 .1em .05em;border-radius:8px;
+  transform:rotate(-1.5deg);box-decoration-break:clone;-webkit-box-decoration-break:clone;
+}
+.hero-sub{max-width:560px;font-size:17px;line-height:1.85;color:#4B4F46;margin:0 0 30px;}
+.hero-sub strong{color:var(--ink);font-weight:700;}
+.hero-cta{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:26px;}
+.hero-meta{display:flex;align-items:center;gap:18px;flex-wrap:wrap;font-size:11px;color:var(--muted);}
+.hero-meta span{display:inline-flex;align-items:center;gap:7px;}
+.hero-meta i{width:5px;height:5px;border-radius:50%;background:var(--lime-deep);display:block;}
+
+/* ===== 产品窗口 ===== */
+.hero-visual{position:relative;isolation:isolate;}
+.visual-glow{
+  position:absolute;inset:-40px -30px -30px -20px;z-index:-1;
+  background:radial-gradient(60% 55% at 55% 45%,rgba(201,255,74,.32),rgba(201,255,74,0) 70%);
+  filter:blur(10px);
+}
+.live-chip{
+  position:absolute;top:-16px;right:24px;z-index:5;
+  background:var(--lime);color:var(--ink);font-family:var(--mono);font-size:10px;letter-spacing:.12em;
+  padding:8px 12px;border-radius:999px;transform:rotate(3deg);
+  box-shadow:0 10px 24px rgba(17,19,15,.16);
+  display:flex;align-items:center;gap:7px;
+}
+.live-chip .pulse{width:6px;height:6px;border-radius:50%;background:var(--ink);animation:pulse 1.8s infinite;}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.7)}}
+
+.app-shell{
+  background:var(--dark);
+  border:1px solid rgba(255,255,255,.16);
+  border-radius:18px;
+  overflow:hidden;
+  box-shadow:0 30px 80px rgba(17,19,15,.28),0 2px 0 rgba(255,255,255,.12) inset;
+  transform:rotate(-.6deg);
+  animation:appIn .9s cubic-bezier(.2,.8,.2,1) both;
+}
+@keyframes appIn{from{opacity:0;transform:translateY(22px) rotate(-.6deg) scale(.97)}to{opacity:1;transform:translateY(0) rotate(-.6deg) scale(1)}}
+.app-chrome{
+  height:34px;background:#171C17;border-bottom:1px solid #2A322A;
+  display:flex;align-items:center;gap:8px;padding:0 12px;color:#8C958A;font-size:9px;
+}
+.traffic{display:flex;gap:5px;}
+.traffic i{width:7px;height:7px;border-radius:50%;display:block;}
+.traffic i:nth-child(1){background:#FF6B5F;}
+.traffic i:nth-child(2){background:#FFC44D;}
+.traffic i:nth-child(3){background:#7CD66B;}
+.app-url{
+  margin:0 auto;background:#101510;border:1px solid #283028;border-radius:6px;
+  padding:4px 30px;color:#A9B2A7;font-family:var(--mono);font-size:8.5px;letter-spacing:.03em;
+  display:flex;align-items:center;gap:6px;
+}
+.app-url .lock{width:5px;height:6px;border:1px solid #7B8579;border-radius:1px;position:relative;}
+.app-chrome .win{color:#70796E;font-size:11px;}
+
+.app-body{display:grid;grid-template-columns:146px minmax(0,1fr) 248px;height:500px;min-height:0;}
+
+/* sidebar */
+.app-side{background:#101510;border-right:1px solid #232B23;padding:13px 11px;display:flex;flex-direction:column;gap:14px;min-width:0;}
+.app-logo{display:flex;align-items:center;gap:7px;font-size:10px;font-weight:700;color:#F3F5EE;padding:2px 4px 8px;}
+.app-logo .mk{width:18px;height:18px;border-radius:5px;background:var(--lime);color:#0C100C;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:800;}
+.side-group{display:flex;flex-direction:column;gap:2px;}
+.side-item{
+  display:flex;align-items:center;gap:7px;padding:7px 8px;border-radius:7px;
+  color:#8E988C;font-size:9px;line-height:1.2;position:relative;
+}
+.side-item .ic{width:12px;height:12px;border:1px solid #4A5548;border-radius:3px;flex:0 0 auto;opacity:.8;}
+.side-item.active{background:#1D2619;color:#EFF4E8;}
+.side-item.active::before{content:"";position:absolute;left:-11px;top:7px;bottom:7px;width:2px;background:var(--lime);border-radius:2px;}
+.side-item.active .ic{border-color:var(--lime);}
+.side-badge{
+  margin-left:auto;background:var(--lime);color:#0C100C;font-size:7px;font-weight:700;
+  min-width:14px;height:14px;border-radius:999px;display:flex;align-items:center;justify-content:center;
+}
+.side-label{font-size:7px;letter-spacing:.14em;color:#5E685D;text-transform:uppercase;padding:4px 8px 2px;}
+.side-foot{margin-top:auto;border-top:1px solid #232B23;padding:10px 6px 2px;display:flex;align-items:center;gap:6px;color:#6F796E;font-size:8px;}
+.side-foot .ok{width:5px;height:5px;border-radius:50%;background:var(--lime);display:block;}
+
+/* main list */
+.app-main{background:#0D120D;padding:14px 14px 10px;min-width:0;display:flex;flex-direction:column;gap:10px;}
+.app-main-head{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+.app-main-head .ttl{font-size:13px;font-weight:700;color:#F1F5EC;letter-spacing:-.03em;}
+.app-main-head .sub{font-size:8px;color:#6D786C;margin-top:2px;}
+.mini-new{
+  background:var(--lime);color:#0C100C;font-size:8px;font-weight:700;border-radius:6px;padding:6px 9px;
+  display:flex;align-items:center;gap:4px;
+}
+.goal-card{
+  border:1px solid #242D24;border-radius:10px;padding:9px 10px;background:#111711;
+  display:flex;flex-direction:column;gap:6px;transition:border-color .2s ease,background .2s ease,transform .2s ease;
+  cursor:default;
+}
+.goal-card:hover{border-color:#3C4B37;transform:translateY(-1px);}
+.goal-card.active{border-color:rgba(201,255,74,.65);background:#151D12;box-shadow:0 0 0 1px rgba(201,255,74,.1) inset;}
+.gc-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;}
+.gc-title{font-size:9.5px;font-weight:600;color:#E9EFE3;line-height:1.45;letter-spacing:-.01em;}
+.status{
+  font-size:7px;font-weight:700;border-radius:999px;padding:3px 6px;white-space:nowrap;
+  display:inline-flex;align-items:center;gap:3px;flex:0 0 auto;
+}
+.st-wait{background:rgba(201,255,74,.14);color:var(--lime);border:1px solid rgba(201,255,74,.28);}
+.st-run{background:rgba(154,184,255,.12);color:#BBD0FF;border:1px solid rgba(154,184,255,.24);}
+.st-miss{background:rgba(255,107,95,.1);color:#FF9C93;border:1px solid rgba(255,107,95,.22);}
+.gc-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:7px;color:#707B6E;}
+.gc-meta span{display:inline-flex;align-items:center;gap:3px;}
+.gc-meta i{width:4px;height:4px;border-radius:50%;background:#4C574A;display:block;}
+.gc-prog{height:2px;background:#252E25;border-radius:2px;overflow:hidden;}
+.gc-prog span{display:block;height:100%;background:var(--lime);border-radius:2px;}
+.gc-prog.blue span{background:var(--blue);}
+.gc-prog.red span{background:#FF8A80;}
+.gc-foot{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:7px;color:#7A8578;}
+.gc-foot .ev{display:inline-flex;gap:3px;align-items:center;}
+.gc-foot .ev b{width:3px;height:3px;border-radius:50%;background:#7F8B7C;display:block;}
+
+/* detail */
+.app-detail{background:#111711;border-left:1px solid #242D24;padding:13px 12px;display:flex;flex-direction:column;gap:9px;min-width:0;overflow:hidden;}
+.detail-top{display:flex;align-items:center;justify-content:space-between;gap:6px;}
+.detail-status{font-size:7px;font-weight:700;color:var(--lime);background:rgba(201,255,74,.11);border:1px solid rgba(201,255,74,.25);border-radius:999px;padding:4px 7px;display:flex;align-items:center;gap:4px;white-space:nowrap;}
+.detail-status .dot{width:4px;height:4px;border-radius:50%;background:var(--lime);display:block;}
+.detail-more{color:#6E796D;font-size:11px;letter-spacing:.08em;}
+.detail-title{font-size:13px;line-height:1.35;font-weight:700;color:#F1F5EC;letter-spacing:-.03em;}
+.detail-desc{font-size:8px;line-height:1.6;color:#8D978B;}
+.detail-tabs{display:flex;align-items:center;gap:2px;border-bottom:1px solid #263026;padding-bottom:6px;}
+.dtab{font-size:7.5px;color:#778276;padding:4px 6px;border-radius:4px;}
+.dtab.active{color:var(--lime);background:rgba(201,255,74,.08);}
+.dpanel{display:none;flex-direction:column;gap:7px;}
+.dpanel.active{display:flex;}
+.check-row{display:flex;align-items:flex-start;gap:6px;font-size:8px;line-height:1.45;color:#BDC7BA;}
+.check-row .ck{width:10px;height:10px;border-radius:50%;background:rgba(201,255,74,.15);color:var(--lime);display:flex;align-items:center;justify-content:center;font-size:7px;flex:0 0 auto;margin-top:1px;}
+.check-row .ck.pending{background:rgba(154,184,255,.12);color:#BBD0FF;}
+.check-row strong{color:#EDF3E7;font-weight:600;}
+.ev-file{display:flex;align-items:center;gap:6px;border:1px solid #263026;border-radius:6px;padding:6px 7px;font-size:8px;color:#B8C3B5;background:#0E140E;}
+.ev-file .ext{font-family:var(--mono);font-size:7px;color:var(--lime);}
+.ev-file .hash{margin-left:auto;font-family:var(--mono);font-size:6.5px;color:#5E695D;}
+.review-note{background:#171F16;border:1px solid #2C382A;border-radius:7px;padding:8px;font-size:7.5px;line-height:1.6;color:#ACB8A9;}
+.review-note strong{color:#EAF1E4;}
+.decision-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:1px;}
+.dbtn{font-size:7.5px;font-weight:700;border-radius:6px;padding:7px 4px;text-align:center;}
+.dbtn.primary{background:var(--lime);color:#0C100C;}
+.dbtn.secondary{border:1px solid #3A4638;color:#AEB9AB;}
+.detail-foot{margin-top:auto;border-top:1px solid #263026;padding-top:7px;display:flex;align-items:center;justify-content:space-between;font-size:7px;color:#677266;}
+.detail-foot span{display:inline-flex;align-items:center;gap:4px;}
+.detail-foot i{width:4px;height:4px;border-radius:50%;background:#4D594B;display:block;}
+
+.app-caption{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  margin-top:14px;font-size:10px;color:var(--muted);
+}
+.app-caption span{display:inline-flex;align-items:center;gap:7px;}
+.app-caption i{width:5px;height:5px;border-radius:50%;background:var(--lime-deep);display:block;}
+
+/* ===== 指标条 ===== */
+.metrics{border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-top:34px;}
+.metrics-inner{display:grid;grid-template-columns:repeat(4,1fr);}
+.metric{padding:24px 8px 22px;display:flex;flex-direction:column;gap:5px;border-right:1px solid var(--line);}
+.metric:last-child{border-right:0;}
+.metric .num{font-size:26px;font-weight:700;letter-spacing:-.04em;}
+.metric .lbl{font-size:11px;color:var(--muted);}
+
+/* ===== Agent 条 ===== */
+.agents{padding:24px 0 0;display:flex;align-items:center;gap:18px;flex-wrap:wrap;}
+.agents .lead{font-size:11px;color:var(--muted);white-space:nowrap;}
+.agent-pills{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.agent-pill{
+  display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;
+  padding:7px 11px;font-size:11px;color:#4E5348;background:rgba(251,250,244,.55);
+}
+.agent-pill i{width:5px;height:5px;border-radius:50%;background:#A8B0A4;display:block;}
+.agent-pill:nth-child(2n) i{background:var(--lime-deep);}
+
+/* ===== 通用 section ===== */
+section{position:relative;}
+.sec{padding:106px 0;}
+.sec-dark{background:var(--dark);color:var(--white);}
+.sec-label{display:flex;align-items:center;gap:12px;color:var(--muted);margin-bottom:24px;}
+.sec-dark .sec-label{color:#899386;}
+.sec-label .idx{font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:var(--ink);background:var(--lime);padding:4px 7px;border-radius:3px;}
+.sec-dark .sec-label .idx{background:var(--lime);color:var(--ink);}
+.sec-label .line{width:44px;height:1px;background:currentColor;opacity:.45;}
+h2{font-size:clamp(36px,4.4vw,60px);line-height:1.1;letter-spacing:-.05em;font-weight:800;margin:0 0 18px;}
+.sec-intro{max-width:640px;font-size:16px;line-height:1.8;color:var(--muted);margin:0;}
+.sec-dark .sec-intro{color:#A6B0A4;}
+.hl-lime{background:var(--lime);padding:0 .08em;border-radius:3px;color:var(--ink);}
+
+/* ===== 问题 ===== */
+.problem-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:46px;}
+.problem-card{
+  border:1px solid var(--line);border-radius:18px;padding:28px 26px 30px;background:rgba(251,250,244,.42);
+  min-height:270px;display:flex;flex-direction:column;
+  transition:transform .25s ease,background .25s ease,border-color .25s ease;
+}
+.problem-card:hover{transform:translateY(-5px);background:rgba(251,250,244,.8);border-color:#C3C0B1;}
+.problem-card .no{font-family:var(--mono);font-size:10px;color:var(--muted);letter-spacing:.12em;}
+.problem-card h3{font-size:25px;line-height:1.2;letter-spacing:-.04em;margin:44px 0 12px;}
+.problem-card p{font-size:13px;line-height:1.8;color:var(--muted);margin:0;}
+.problem-card .icon{
+  width:42px;height:42px;border-radius:12px;background:var(--paper-2);display:flex;align-items:center;justify-content:center;
+  margin-top:auto;
+}
+.problem-card .icon svg{width:19px;height:19px;opacity:.7;}
+.problem-card:nth-child(2) .icon{background:rgba(201,255,74,.4);}
+
+/* ===== 宣言 ===== */
+.manifesto{padding:112px 0 118px;overflow:hidden;}
+.manifesto::before{
+  content:"";position:absolute;inset:0;
+  background:
+    radial-gradient(600px 420px at 22% 28%,rgba(201,255,74,.13),transparent 70%),
+    radial-gradient(500px 400px at 88% 76%,rgba(154,184,255,.1),transparent 72%);
+  pointer-events:none;
+}
+.manifesto .wrap{position:relative;}
+.manifesto .mono{color:#8F9A8D;margin-bottom:34px;display:flex;align-items:center;gap:12px;}
+.manifesto .mono::before{content:"";width:34px;height:1px;background:#5E6B5C;display:block;}
+.manifesto blockquote{
+  margin:0;max-width:1080px;font-family:var(--sans);font-size:clamp(40px,5.6vw,72px);
+  line-height:1.14;letter-spacing:-.045em;font-weight:800;
+}
+.manifesto blockquote em{font-style:normal;color:var(--lime);}
+.manifesto .by{margin-top:34px;display:flex;align-items:center;gap:10px;font-size:11px;color:#8F9A8D;}
+.manifesto .by i{width:6px;height:6px;border-radius:50%;background:var(--lime);display:block;}
+
+/* ===== 四道关 ===== */
+.how-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:42px;border-top:1px solid var(--line);}
+.step{padding:26px 26px 0 0;border-right:1px solid var(--line);position:relative;min-height:290px;display:flex;flex-direction:column;}
+.step:last-child{border-right:0;}
+.step .no{font-family:var(--mono);font-size:11px;color:var(--muted);letter-spacing:.12em;}
+.step h3{font-size:24px;line-height:1.2;letter-spacing:-.04em;margin:38px 0 12px;}
+.step p{font-size:13px;line-height:1.85;color:var(--muted);margin:0;max-width:240px;}
+.step .mini{margin-top:auto;padding:12px 0 0;}
+.step .mini-tag{display:inline-flex;align-items:center;gap:6px;font-size:9px;color:#4C5146;border:1px solid var(--line);border-radius:4px;padding:5px 7px;background:rgba(251,250,244,.5);}
+.step .mini-tag i{width:4px;height:4px;border-radius:50%;background:var(--lime-deep);display:block;}
+.step .arrow{position:absolute;right:14px;top:34px;font-family:var(--mono);font-size:12px;color:#B5B9AC;}
+.step:last-child .arrow{display:none;}
+
+/* ===== Bento ===== */
+.bento{display:grid;grid-template-columns:repeat(12,1fr);gap:16px;margin-top:46px;}
+.b-card{border-radius:22px;border:1px solid var(--line);padding:28px;background:rgba(251,250,244,.55);position:relative;overflow:hidden;transition:transform .25s ease,box-shadow .25s ease;}
+.b-card:hover{transform:translateY(-4px);box-shadow:0 18px 40px rgba(17,19,15,.07);}
+.b-card h3{font-size:22px;line-height:1.25;letter-spacing:-.04em;margin:0 0 10px;}
+.b-card p{font-size:12.5px;line-height:1.8;color:var(--muted);margin:0;}
+.b-card .k{font-family:var(--mono);font-size:9px;letter-spacing:.1em;color:var(--muted);display:block;margin-bottom:44px;}
+.b1{grid-column:span 7;background:var(--dark);color:var(--white);border-color:#2A332A;min-height:320px;}
+.b1 .k{color:#929D90;}
+.b1 p{color:#A6B1A3;}
+.b1 h3{font-size:34px;line-height:1.15;}
+.b1 .code{
+  margin-top:24px;background:#111711;border:1px solid #2A332A;border-radius:10px;padding:14px;
+  font-family:var(--mono);font-size:10px;line-height:1.8;color:#9EAA9B;overflow:hidden;
+}
+.b1 .code .g{color:var(--lime);}
+.b1 .code .w{color:#E8EEE1;}
+.b2{grid-column:span 5;background:var(--lime);border-color:#B4E83C;min-height:320px;}
+.b2 .k{color:#3F4A2B;}
+.b2 p{color:#3C4729;}
+.b2 h3{font-size:34px;}
+.b2 .files{display:flex;flex-direction:column;gap:7px;margin-top:22px;}
+.b2 .file{display:flex;align-items:center;gap:8px;background:rgba(17,19,15,.08);border:1px solid rgba(17,19,15,.12);border-radius:6px;padding:7px 9px;font-family:var(--mono);font-size:9px;color:#27301E;}
+.b2 .file b{margin-left:auto;font-weight:400;opacity:.55;font-size:8px;}
+.b3,.b4,.b5{grid-column:span 4;min-height:240px;display:flex;flex-direction:column;}
+.b3 .k,.b4 .k,.b5 .k{margin-bottom:38px;}
+.b3 .badge,.b4 .badge,.b5 .badge{
+  display:inline-flex;align-items:center;gap:6px;font-size:9px;border:1px solid var(--line);
+  border-radius:999px;padding:5px 8px;margin-top:auto;align-self:flex-start;color:#4C5146;background:rgba(251,250,244,.6);
+}
+.b3 .badge i,.b4 .badge i,.b5 .badge i{width:4px;height:4px;border-radius:50%;background:var(--lime-deep);display:block;}
+.b6{grid-column:span 12;min-height:0;display:grid;grid-template-columns:1.1fr .9fr;gap:24px;align-items:center;padding:30px 34px;}
+.b6 h3{font-size:26px;margin:0 0 6px;}
+.b6 p{max-width:480px;}
+.b6 .local-tags{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;}
+.b6 .local-tags span{border:1px solid var(--line);border-radius:999px;padding:7px 10px;font-size:10px;color:#4C5146;background:rgba(251,250,244,.6);}
+
+/* ===== 案例 ===== */
+.use-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;margin-top:44px;}
+.use-card{
+  border:1px solid var(--line);border-radius:18px;padding:26px;background:rgba(251,250,244,.45);
+  display:flex;flex-direction:column;min-height:230px;transition:transform .25s ease,background .25s ease;
+}
+.use-card:hover{transform:translateY(-4px);background:rgba(251,250,244,.85);}
+.use-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:26px;}
+.use-tag{font-size:9px;letter-spacing:.06em;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:5px 8px;background:rgba(244,242,233,.8);}
+.use-arrow{font-family:var(--mono);font-size:12px;color:#8F9488;}
+.use-card h3{font-size:20px;line-height:1.5;letter-spacing:-.03em;margin:0 0 18px;font-weight:600;}
+.use-card .quote{font-family:var(--serif);font-size:17px;line-height:1.75;color:#2D322A;margin:0 0 18px;}
+.use-card .crit{margin-top:auto;padding-top:14px;border-top:1px solid var(--line);font-size:10px;color:var(--muted);display:flex;align-items:center;gap:7px;}
+.use-card .crit i{width:5px;height:5px;border-radius:50%;background:var(--lime-deep);display:block;}
+
+/* ===== FAQ ===== */
+.faq-layout{display:grid;grid-template-columns:.82fr 1.18fr;gap:56px;align-items:start;}
+.faq-left h2{margin-bottom:16px;}
+.faq-left p{font-size:13px;line-height:1.8;color:var(--muted);max-width:320px;margin:0;}
+.faq-list{border-top:1px solid var(--line);}
+.faq-item{border-bottom:1px solid var(--line);}
+.faq-q{width:100%;display:flex;align-items:flex-start;justify-content:space-between;gap:18px;padding:22px 0;text-align:left;}
+.faq-q .q{font-size:15px;line-height:1.5;font-weight:600;letter-spacing:-.02em;}
+.faq-q .plus{font-family:var(--mono);font-size:18px;line-height:1;color:#6A6E63;transition:transform .25s ease,color .25s ease;}
+.faq-item.open .plus{transform:rotate(45deg);color:var(--ink);}
+.faq-a{max-height:0;overflow:hidden;transition:max-height .35s ease;}
+.faq-a p{margin:0;padding:0 42px 22px 0;font-size:12.5px;line-height:1.85;color:var(--muted);}
+.faq-a code{font-family:var(--mono);font-size:11px;background:var(--paper-2);padding:2px 5px;border-radius:3px;}
+
+/* ===== 公众号文章 ===== */
+.article-band{padding:0 0 88px;}
+.article-card{position:relative;overflow:hidden;background:var(--white);border:1px solid var(--line);
+  border-radius:var(--radius);padding:30px 32px;display:grid;gap:18px;}
+.article-card::after{content:"";position:absolute;right:-110px;bottom:-150px;width:320px;height:320px;
+  border-radius:50%;background:radial-gradient(circle,rgba(201,255,74,.36),rgba(201,255,74,0) 68%);
+  pointer-events:none;}
+.article-kicker{display:flex;align-items:center;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:10px;}
+.article-kicker .tag{font-family:var(--mono);letter-spacing:.12em;background:var(--lime);color:var(--ink);
+  padding:4px 7px;border-radius:3px;}
+.article-main{position:relative;z-index:1;display:flex;align-items:flex-end;justify-content:space-between;gap:28px;}
+.article-main h2{font-size:clamp(26px,3.2vw,40px);line-height:1.16;letter-spacing:-.04em;margin:0 0 12px;max-width:760px;}
+.article-main p{font-size:13px;line-height:1.8;color:var(--muted);max-width:680px;margin:0;}
+.article-link{flex:none;}
+.article-note{position:relative;z-index:1;display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+  padding-top:14px;border-top:1px solid var(--line);font-size:10px;color:#666D60;}
+.article-note i{width:5px;height:5px;border-radius:50%;background:var(--lime-deep);display:block;flex:none;}
+
+/* ===== 两个版本 ===== */
+.edition-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:44px;}
+.edition{border:1px solid var(--line);border-radius:22px;padding:30px;display:flex;flex-direction:column;
+  min-height:430px;background:rgba(251,250,244,.55);position:relative;overflow:hidden;}
+.edition-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:42px;}
+.edition-kicker{font-family:var(--mono);font-size:9px;letter-spacing:.12em;color:var(--muted);}
+.edition-tag{font-size:9px;border:1px solid var(--line);border-radius:999px;padding:5px 8px;
+  color:#4C5146;background:rgba(251,250,244,.7);flex:none;}
+.edition h3{font-size:32px;line-height:1.15;letter-spacing:-.04em;margin:0 0 10px;}
+.edition-sub{font-size:13px;line-height:1.8;color:var(--muted);margin:0;max-width:430px;}
+.edition-list{list-style:none;margin:22px 0 30px;padding:0;display:flex;flex-direction:column;gap:9px;}
+.edition-list li{font-size:12px;line-height:1.65;color:#4E5348;display:flex;gap:9px;}
+.edition-list li::before{content:"✓";color:#5D8F29;font-weight:700;flex:none;}
+.edition-cta{margin-top:auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+.edition-note{margin-top:16px;padding-top:14px;border-top:1px solid var(--line);
+  font-size:10px;line-height:1.7;color:var(--muted);}
+.edition-team{background:var(--dark);border-color:#2A332A;color:var(--white);}
+.edition-team::after{content:"";position:absolute;right:-110px;top:-130px;width:300px;height:300px;border-radius:50%;
+  background:radial-gradient(circle,rgba(201,255,74,.2),rgba(201,255,74,0) 68%);pointer-events:none;}
+.edition-team .edition-head,.edition-team h3,.edition-team .edition-list,.edition-team .edition-cta,
+.edition-team .edition-note{position:relative;z-index:1;}
+.edition-team .edition-kicker{color:#929D90;}
+.edition-team .edition-tag{border-color:#3A453A;background:transparent;color:#BCC6B8;}
+.edition-team .edition-sub{color:#A6B1A3;}
+.edition-team .edition-list li{color:#C8D1C2;}
+.edition-team .edition-list li::before{color:var(--lime);}
+.edition-team .edition-note{border-color:#2A332A;color:#7E8A7C;}
+.button-email{font-size:11px;word-break:break-all;}
+
+/* ===== CTA ===== */
+.cta{padding:96px 0 104px;background:var(--dark);color:var(--white);position:relative;overflow:hidden;}
+.cta::before{
+  content:"";position:absolute;inset:0;
+  background:radial-gradient(700px 460px at 70% 36%,rgba(201,255,74,.2),transparent 70%),radial-gradient(500px 380px at 16% 76%,rgba(154,184,255,.1),transparent 72%);
+  pointer-events:none;
+}
+.cta .wrap{position:relative;}
+.cta .mono{color:#8E9A8D;margin-bottom:26px;display:flex;align-items:center;gap:12px;}
+.cta .mono::before{content:"";width:34px;height:1px;background:#5D6A5B;display:block;}
+.cta h2{font-size:clamp(42px,5.8vw,76px);line-height:1.08;letter-spacing:-.05em;max-width:980px;margin-bottom:22px;}
+.cta h2 span{color:var(--lime);}
+.cta p{font-size:15px;line-height:1.8;color:#A6B1A3;max-width:620px;margin:0 0 32px;}
+.cta-actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap;}
+.cta .btn-dark{background:var(--white);color:var(--ink);}
+.cta .btn-dark:hover{background:#ECF1E4;}
+.cta .btn-ghost{color:var(--white);border-color:rgba(255,255,255,.24);}
+.cta .btn-ghost:hover{background:rgba(255,255,255,.06);}
+.cta-note{margin-top:22px;font-size:10px;color:#758173;display:flex;align-items:center;gap:8px;}
+.cta-note i{width:5px;height:5px;border-radius:50%;background:var(--lime);display:block;}
+
+/* ===== 让 Agent 帮我装 ===== */
+.install-modal{
+  position:fixed;inset:0;z-index:80;display:none;align-items:center;justify-content:center;
+  padding:24px;background:rgba(8,11,8,.74);backdrop-filter:blur(10px);
+}
+.install-modal.open{display:flex;}
+.install-card{
+  width:min(760px,100%);max-height:88vh;overflow:auto;background:var(--paper);color:var(--ink);
+  border:1px solid rgba(255,255,255,.18);border-radius:18px;padding:26px;
+  box-shadow:0 30px 90px rgba(0,0,0,.38);
+}
+.install-head{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin-bottom:8px;}
+.install-head .mono{color:#6D7166;margin-bottom:8px;}
+.install-head h3{font-size:24px;line-height:1.2;letter-spacing:-.03em;margin:0;}
+.install-close{
+  width:34px;height:34px;flex:0 0 auto;border:1px solid var(--line);border-radius:50%;
+  display:flex;align-items:center;justify-content:center;font-size:18px;line-height:1;color:#4E5348;
+}
+.install-close:hover{background:rgba(17,19,15,.06);}
+.install-sub{font-size:12px;line-height:1.7;color:var(--muted);margin:0 0 16px;}
+.install-meta{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px;}
+.install-meta span{font-family:var(--mono);font-size:10px;line-height:1;color:#4E5348;border:1px solid var(--line);border-radius:999px;padding:7px 9px;background:rgba(255,255,255,.5);}
+.install-code{
+  margin:0;padding:18px;background:#fff;border:1px solid var(--line);border-radius:12px;
+  font-family:var(--mono);font-size:12px;line-height:1.75;white-space:pre-wrap;
+  max-height:44vh;overflow:auto;color:#20251D;
+}
+.install-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:16px;}
+.install-actions .btn{height:42px;}
+.install-hint{font-size:10px;line-height:1.6;color:#7A8074;margin:12px 0 0;}
+@media (max-width:720px){
+  .install-modal{padding:12px;}
+  .install-card{padding:18px;border-radius:14px;}
+  .install-head h3{font-size:20px;}
+  .install-code{font-size:11px;max-height:42vh;}
+}
+
+/* ===== 页脚 ===== */
+.footer{background:#080B08;color:#7E897C;padding:44px 0 34px;border-top:1px solid #1D241D;}
+.footer-top{display:flex;align-items:flex-start;justify-content:space-between;gap:30px;padding-bottom:34px;border-bottom:1px solid #1D241D;}
+.footer .brand{color:#F4F7EE;font-size:18px;}
+.footer .brand-mark{background:#1A2118;border:1px solid #2A332A;}
+.footer-tag{font-size:11px;line-height:1.7;color:#6F7B6D;max-width:280px;margin-top:12px;}
+.footer-links{display:flex;gap:48px;flex-wrap:wrap;}
+.footer-col{display:flex;flex-direction:column;gap:9px;min-width:90px;}
+.footer-col .h{font-family:var(--mono);font-size:9px;letter-spacing:.12em;color:#4F5A4D;margin-bottom:3px;}
+.footer-col a{font-size:11px;color:#8C9789;}
+.footer-col a:hover{color:var(--lime);}
+.footer-bottom{padding-top:18px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:10px;color:#566154;}
+.footer-bottom .left{display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+.footer-bottom .status{display:inline-flex;align-items:center;gap:6px;}
+.footer-bottom .status i{width:5px;height:5px;border-radius:50%;background:var(--lime);display:block;}
+
+/* ===== 响应式 ===== */
+@media (max-width:1080px){
+  .hero-inner{grid-template-columns:1fr;gap:44px;}
+  .hero-visual{max-width:720px;margin:0 auto;width:100%;}
+  .hero h1{max-width:760px;}
+  .nav-links{display:none;}
+  .nav-actions .btn-ghost{display:none;}
+  .nav-burger{display:flex;}
+  .app-body{height:470px;}
+  .problem-grid{grid-template-columns:1fr 1fr;}
+  .problem-card:nth-child(3){grid-column:span 2;min-height:220px;}
+  .problem-card:nth-child(3) h3{margin-top:28px;}
+  .how-grid{grid-template-columns:1fr 1fr;}
+  .step{border-right:0;border-bottom:1px solid var(--line);padding-bottom:26px;min-height:250px;}
+  .step:nth-child(2n){padding-left:24px;border-left:1px solid var(--line);}
+  .step .arrow{display:none;}
+  .b1,.b2{grid-column:span 12;}
+  .b3,.b4,.b5{grid-column:span 4;}
+  .faq-layout{grid-template-columns:1fr;gap:34px;}
+  .faq-left p{max-width:560px;}
+}
+@media (max-width:760px){
+  .wrap{width:calc(100% - 36px);}
+  .topbar{font-size:10px;padding:9px 0;}
+  .nav-inner{height:64px;}
+  .brand{font-size:17px;}
+  .brand .beta{display:none;}
+  .nav-actions .btn-dark{height:38px;padding:0 13px;font-size:11px;}
+  .hero{padding:52px 0 44px;}
+  .hero h1{font-size:clamp(42px,11.5vw,62px);}
+  .hero-sub{font-size:15px;line-height:1.75;}
+  .hero-meta{gap:10px;font-size:10px;}
+  .app-shell{transform:none;border-radius:14px;}
+  .app-body{grid-template-columns:1fr;height:auto;}
+  .app-side,.app-detail{display:none;}
+  .app-main{min-height:380px;}
+  .app-url{padding:4px 12px;font-size:7.5px;}
+  .metrics-inner{grid-template-columns:1fr 1fr;}
+  .metric{border-right:0;border-bottom:1px solid var(--line);}
+  .metric:nth-child(2n){border-right:1px solid var(--line);}
+  .metric:nth-child(n+3){border-bottom:0;}
+  .metrics{margin-top:24px;}
+  .sec{padding:74px 0;}
+  h2{letter-spacing:-.04em;}
+  .problem-grid{grid-template-columns:1fr;gap:12px;}
+  .problem-card{min-height:200px;padding:22px;}
+  .problem-card h3{margin:24px 0 10px;font-size:22px;}
+  .problem-card:nth-child(3){grid-column:auto;min-height:200px;}
+  .problem-card .icon{width:36px;height:36px;margin-top:20px;}
+  .manifesto{padding:78px 0 84px;}
+  .manifesto blockquote{font-size:clamp(30px,9vw,46px);}
+  .how-grid{grid-template-columns:1fr;border-top:1px solid var(--line);}
+  .step{min-height:0;border-right:0;border-bottom:1px solid var(--line);padding:22px 0 26px;}
+  .step:nth-child(2n){padding-left:0;border-left:0;}
+  .step h3{margin:18px 0 8px;font-size:22px;}
+  .step p{max-width:none;}
+  .step .mini{padding-top:16px;}
+  .bento{grid-template-columns:1fr;gap:12px;}
+  .b1,.b2,.b3,.b4,.b5,.b6{grid-column:span 1;min-height:0;}
+  .b1,.b2{padding:24px;}
+  .b1 h3,.b2 h3{font-size:27px;}
+  .b1 .k,.b2 .k{margin-bottom:28px;}
+  .b3,.b4,.b5{min-height:200px;padding:24px;}
+  .b3 .k,.b4 .k,.b5 .k{margin-bottom:24px;}
+  .b6{grid-template-columns:1fr;padding:24px;}
+  .b6 .local-tags{justify-content:flex-start;}
+  .use-grid{grid-template-columns:1fr;}
+  .use-card{min-height:0;padding:22px;}
+  .edition-grid{grid-template-columns:1fr;gap:12px;margin-top:34px;}
+  .edition{min-height:0;padding:24px;}
+  .edition-head{margin-bottom:30px;}
+  .edition h3{font-size:28px;}
+  .edition-list{margin:18px 0 26px;}
+  .edition .btn{max-width:100%;}
+  .edition-note{font-size:9.5px;}
+  .article-band{padding:0 0 64px;}
+  .article-card{padding:22px;}
+  .article-main{flex-direction:column;align-items:flex-start;gap:18px;}
+  .article-main h2{font-size:27px;}
+  .cta{padding:70px 0 76px;}
+  .cta h2{font-size:clamp(34px,10vw,46px);}
+  .cta p{font-size:13px;}
+  .footer-top{flex-direction:column;gap:28px;}
+  .footer-links{gap:34px;}
+  .footer-bottom{align-items:flex-start;flex-direction:column;}
+}
+
+/* reveal */
+[data-reveal]{opacity:0;transform:translateY(24px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.8,.2,1);}
+[data-reveal].in{opacity:1;transform:translateY(0);}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto;}
+  *,*::before,*::after{animation-duration:.001ms!important;transition-duration:.001ms!important;}
+  [data-reveal]{opacity:1;transform:none;}
+}
+</style>
+</head>
+<body>
+
+<!-- ===== 顶部公告 ===== -->
+<div class="topbar">
+  <div class="wrap topbar-inner">
+    <span class="dot"></span>
+    <span>autoloop-goal v0.20 · 目标工作台已上线</span>
+    <a href="#product"><span>看看它怎么跑</span> <span>→</span></a>
+  </div>
+</div>
+
+<!-- ===== 导航 ===== -->
+<header class="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="#top" aria-label="autoloop-goal 首页">
+      <span class="brand-mark">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M19 12a7 7 0 1 1-2.2-5" fill="none" stroke="currentColor" stroke-width="2.2"/>
+          <path d="M17.6 3.2v4.2h-4.2" fill="none" stroke="currentColor" stroke-width="2.2"/>
+          <circle cx="12" cy="12" r="1.7" fill="currentColor"/>
+        </svg>
+      </span>
+      <span>autoloop-goal</span>
+      <span class="beta">EARLY</span>
+    </a>
+    <nav class="nav-links" aria-label="主导航">
+      <a href="#product">产品</a>
+      <a href="#how">工作方式</a>
+      <a href="#features">能力</a>
+      <a href="#usecases">场景</a>
+      <a href="#editions">版本</a>
+      <a href="#story">文章</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <div class="nav-actions">
+      <a class="btn btn-ghost" href="#start"><span>快速开始</span></a>
+      <a class="btn btn-dark" href="#start"><span>开始使用</span><span class="arr">↗</span></a>
+      <button class="nav-burger" type="button" aria-label="打开菜单" aria-expanded="false"><span></span></button>
+    </div>
+  </div>
+</header>
+
+<!-- ===== 英雄区 ===== -->
+<main id="top">
+<section class="hero" id="product">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="wrap hero-inner">
+    <div class="hero-copy" data-reveal>
+      <div class="eyebrow mono"><span class="eyebrow-line"></span><span>Agent execution &amp; acceptance</span></div>
+      <h1>让 AI 干活，<br><span class="mark">不再漂移。</span></h1>
+      <p class="hero-sub">autoloop-goal 是一个<strong>目标执行与验收工作台</strong>。你给目标，Agent 在后台执行；脚本先验，文件核对，可选复核；最后由你看到证据再拍板。</p>
+      <div class="hero-cta">
+        <a class="btn btn-dark" href="#how"><span>看它怎么跑</span><span class="arr">↓</span></a>
+        <a class="btn btn-ghost" href="#start"><span>查看快速开始</span><span class="arr">↗</span></a>
+      </div>
+      <div class="hero-meta">
+        <span><i></i><span>本地优先</span></span>
+        <span><i></i><span>接入已有 Agent</span></span>
+        <span><i></i><span>不锁定模型</span></span>
+      </div>
+    </div>
+
+    <div class="hero-visual" data-reveal data-delay="120">
+      <div class="visual-glow"></div>
+      <div class="live-chip"><span class="pulse"></span><span>LIVE LOOP</span></div>
+      <div class="app-shell">
+        <div class="app-chrome">
+          <div class="traffic"><i></i><i></i><i></i></div>
+          <div class="app-url"><span class="lock"></span><span>127.0.0.1:4177/v3/</span></div>
+          <div class="win">—</div>
+        </div>
+        <div class="app-body">
+          <!-- 侧栏 -->
+          <aside class="app-side">
+            <div class="app-logo"><span class="mk">A</span><span>autoloop-goal</span></div>
+            <div class="side-group">
+              <div class="side-item"><span class="ic"></span><span>概览</span></div>
+              <div class="side-item active"><span class="ic"></span><span>目标</span></div>
+              <div class="side-item"><span class="ic"></span><span>自动化任务</span></div>
+              <div class="side-item"><span class="ic"></span><span>执行记录</span></div>
+              <div class="side-item"><span class="ic"></span><span>待拍板</span><span class="side-badge">2</span></div>
+            </div>
+            <div class="side-label">工作区</div>
+            <div class="side-group">
+              <div class="side-item"><span class="ic"></span><span>Mock 请求台</span></div>
+              <div class="side-item"><span class="ic"></span><span>设置</span></div>
+            </div>
+            <div class="side-foot"><span class="ok"></span><span>本地服务运行中</span></div>
+          </aside>
+
+          <!-- 目标列表 -->
+          <div class="app-main">
+            <div class="app-main-head">
+              <div>
+                <div class="ttl">目标</div>
+                <div class="sub">3 个进行中 · 2 个等待你</div>
+              </div>
+              <div class="mini-new"><span>＋</span><span>新建目标</span></div>
+            </div>
+
+            <div class="goal-card active">
+              <div class="gc-top">
+                <div class="gc-title">微信公众号文章阅读量提升</div>
+                <div class="status st-wait"><span>●</span><span>待拍板</span></div>
+              </div>
+              <div class="gc-meta"><span>第 4 轮</span><i></i><span>证据 3/3</span><i></i><span>打回 2 次</span></div>
+              <div class="gc-prog"><span style="width:82%"></span></div>
+              <div class="gc-foot"><span>脚本通过 · 等待人工确认</span><span class="ev"><b></b><b></b><b></b></span></div>
+            </div>
+
+            <div class="goal-card">
+              <div class="gc-top">
+                <div class="gc-title">产品复盘 PPT 交付</div>
+                <div class="status st-run"><span>●</span><span>执行中</span></div>
+              </div>
+              <div class="gc-meta"><span>第 2 轮</span><i></i><span>12 页</span><i></i><span>复核中</span></div>
+              <div class="gc-prog blue"><span style="width:56%"></span></div>
+              <div class="gc-foot"><span>Agent 正在整理数据来源</span><span class="ev"><b></b><b></b></span></div>
+            </div>
+
+            <div class="goal-card">
+              <div class="gc-top">
+                <div class="gc-title">4399 公开页 UV 增长实验</div>
+                <div class="status st-miss"><span>●</span><span>未达成</span></div>
+              </div>
+              <div class="gc-meta"><span>第 1 轮</span><i></i><span>差 18%</span><i></i><span>有证据</span></div>
+              <div class="gc-prog red"><span style="width:34%"></span></div>
+              <div class="gc-foot"><span>目标未过线 · 保留全过程</span><span class="ev"><b></b><b></b></span></div>
+            </div>
+          </div>
+
+          <!-- 详情 -->
+          <div class="app-detail">
+            <div class="detail-top">
+              <div class="detail-status"><span class="dot"></span><span>等待你拍板</span></div>
+              <div class="detail-more">···</div>
+            </div>
+            <div class="detail-title">公众号文章阅读量提升</div>
+            <div class="detail-desc">不刷量，把单篇阅读量从 1,200 做到 2,000；标题、正文、数据来源必须一致。</div>
+
+            <div class="detail-tabs">
+              <button class="dtab active" data-app-tab="overview" type="button"><span>概览</span></button>
+              <button class="dtab" data-app-tab="evidence" type="button"><span>证据</span></button>
+              <button class="dtab" data-app-tab="decision" type="button"><span>拍板</span></button>
+            </div>
+
+            <div class="dpanel active" data-app-panel="overview">
+              <div class="check-row"><span class="ck">✓</span><span><strong>C1 标题与正文一致</strong> · 脚本检查通过</span></div>
+              <div class="check-row"><span class="ck">✓</span><span><strong>C2 数据来源可追溯</strong> · 3 条原始链接</span></div>
+              <div class="check-row"><span class="ck">✓</span><span><strong>C3 发布包完整</strong> · 封面、正文、标签</span></div>
+              <div class="check-row"><span class="ck pending">·</span><span><strong>可选复核 · 已完成</strong> · 只读检查</span></div>
+              <div class="review-note"><strong>轮次 4 / 4</strong><br>上一轮因“标题承诺高于证据”被打回。本轮已补一段数据说明，等待你最终判断。</div>
+            </div>
+
+            <div class="dpanel" data-app-panel="evidence">
+              <div class="ev-file"><span class="ext">JSON</span><span>run.json</span><span class="hash">a91f…3c2</span></div>
+              <div class="ev-file"><span class="ext">JSON</span><span>evidence.json</span><span class="hash">71be…9d0</span></div>
+              <div class="ev-file"><span class="ext">MD</span><span>final.md</span><span class="hash">c40d…11a</span></div>
+              <div class="ev-file"><span class="ext">PNG</span><span>cover.png</span><span class="hash">8e2f…77b</span></div>
+              <div class="review-note"><strong>本轮证据已存档</strong><br>脚本结果、检查命令、输出和变更清单都记在本轮 run 目录。拍板后归档这一版。</div>
+            </div>
+
+            <div class="dpanel" data-app-panel="decision">
+              <div class="review-note"><strong>复核结论（可选）：有保留地通过</strong><br>结构完整，数据可追溯；标题仍比正文证据强一点。建议保留原题，或在开头补一句数据口径。</div>
+              <div class="check-row"><span class="ck">✓</span><span><strong>脚本验收</strong> 3/3 通过</span></div>
+              <div class="check-row"><span class="ck pending">·</span><span><strong>人工确认</strong> 等你决定</span></div>
+              <div class="decision-actions">
+                <div class="dbtn primary"><span>通过并归档</span></div>
+                <div class="dbtn secondary"><span>打回重跑</span></div>
+              </div>
+            </div>
+
+            <div class="detail-foot">
+              <span><i></i><span>最近执行 13:04</span></span>
+              <span>第 4 / 4 轮</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="app-caption">
+        <span><i></i><span>目标工作台 · 界面示意</span></span>
+        <span>每轮状态与证据都有记录</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="metrics" data-reveal>
+      <div class="metrics-inner">
+        <div class="metric"><span class="num">4 道关</span><span class="lbl">目标 → 执行 → 验收 → 拍板</span></div>
+        <div class="metric"><span class="num">3 类检查</span><span class="lbl">命令 / 指标 / 文件</span></div>
+        <div class="metric"><span class="num">本地优先</span><span class="lbl">工作台不依赖云端控制台</span></div>
+        <div class="metric"><span class="num">逐轮留痕</span><span class="lbl">每轮有记录，可回看</span></div>
+      </div>
+    </div>
+    <div class="agents" data-reveal>
+      <div class="lead">适配你已经在用的 Agent</div>
+      <div class="agent-pills">
+        <span class="agent-pill"><i></i><span>Claude Code</span></span>
+        <span class="agent-pill"><i></i><span>Codex</span></span>
+        <span class="agent-pill"><i></i><span>iCode</span></span>
+        <span class="agent-pill"><i></i><span>OpenCode</span></span>
+        <span class="agent-pill"><i></i><span>Custom CLI</span></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 问题 ===== -->
+<section class="sec" id="problem">
+  <div class="wrap">
+    <div class="sec-label" data-reveal><span class="idx">01</span><span class="line"></span><span class="mono">The problem</span></div>
+    <h2 data-reveal>Agent 不缺能力，<br>缺的是一套交付纪律。</h2>
+    <p class="sec-intro" data-reveal>它能写、能改、能跑命令。但一到长任务，麻烦从来不是“会不会”，而是“到底做完了没有、做成什么样、谁说了算”。</p>
+    <div class="problem-grid">
+      <article class="problem-card" data-reveal>
+        <span class="no">01 / DRIFT</span>
+        <h3>目标会漂移</h3>
+        <p>聊到第十轮，Agent 已经忘了最初要什么。你在追过程，它在追上下文。</p>
+        <div class="icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 12h11a4 4 0 0 0 0-8H9"/><path d="M7 7l3 3-3 3"/><path d="M20 16H9a4 4 0 0 0 0 8h6"/></svg>
+        </div>
+      </article>
+      <article class="problem-card" data-reveal data-delay="80">
+        <span class="no">02 / CLAIM</span>
+        <h3>完成靠嘴说</h3>
+        <p>“已经搞定”之后，没人能指出交付物在哪、检查过什么、哪一版才算数。</p>
+        <div class="icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16v11H9l-5 5V5z"/><path d="M8 9h8M8 12h5"/></svg>
+        </div>
+      </article>
+      <article class="problem-card" data-reveal data-delay="160">
+        <span class="no">03 / JUDGMENT</span>
+        <h3>拍板没依据</h3>
+        <p>你只能看到一段总结，看不到证据。通过像赌博，打回也不知道该让它改哪。</p>
+        <div class="icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v18M5 8h14M5 16h14"/><circle cx="12" cy="12" r="9"/></svg>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 宣言 ===== -->
+<section class="manifesto sec-dark">
+  <div class="wrap">
+    <div class="mono" data-reveal>Our principle</div>
+    <blockquote data-reveal>AI 可以执行。<br>但不该<em>自己宣布成功。</em></blockquote>
+    <div class="by" data-reveal><i></i><span>autoloop-goal 设计原则 · 完成必须可被检查</span></div>
+  </div>
+</section>
+
+<!-- ===== 工作方式 ===== -->
+<section class="sec" id="how">
+  <div class="wrap">
+    <div class="sec-label" data-reveal><span class="idx">02</span><span class="line"></span><span class="mono">The loop</span></div>
+    <h2 data-reveal>一句目标，四道关。</h2>
+    <p class="sec-intro" data-reveal>不是把一句话丢给 Agent 然后祈祷。autoloop-goal 把“完成”拆成可以被检查、被拒绝、被重跑的过程。</p>
+    <div class="how-grid">
+      <article class="step" data-reveal>
+        <span class="no">01</span>
+        <h3>定义目标</h3>
+        <p>目标说明、工作目录、检查命令、通过条件写成契约。说不清的，先不让它开工。</p>
+        <div class="mini"><span class="mini-tag"><i></i><span>Goal contract</span></span></div>
+        <span class="arrow">→</span>
+      </article>
+      <article class="step" data-reveal data-delay="70">
+        <span class="no">02</span>
+        <h3>交给 Agent</h3>
+        <p>Agent 在真实工作目录里执行、跑命令、产出文件；支持会话回读的 Agent 会留下过程记录。</p>
+        <div class="mini"><span class="mini-tag"><i></i><span>Real workspace</span></span></div>
+        <span class="arrow">→</span>
+      </article>
+      <article class="step" data-reveal data-delay="140">
+        <span class="no">03</span>
+        <h3>先验收</h3>
+        <p>脚本、指标、文件按目标配置逐项核对。执行 Agent 不能给自己发合格证；需要第二意见时，可再跑一次只读复核。</p>
+        <div class="mini"><span class="mini-tag"><i></i><span>Script + review</span></span></div>
+        <span class="arrow">→</span>
+      </article>
+      <article class="step" data-reveal data-delay="210">
+        <span class="no">04</span>
+        <h3>你来拍板</h3>
+        <p>看到证据再决定：通过并归档，或打回重跑。打回原因会自动进入下一轮。</p>
+        <div class="mini"><span class="mini-tag"><i></i><span>Human decision</span></span></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 能力 ===== -->
+<section class="sec" id="features" style="background:var(--paper-2);">
+  <div class="wrap">
+    <div class="sec-label" data-reveal><span class="idx">03</span><span class="line"></span><span class="mono">What's inside</span></div>
+    <h2 data-reveal>不是另一个聊天框。</h2>
+    <p class="sec-intro" data-reveal>聊天框负责“说”，autoloop-goal 负责“交付”。目标、证据、可选复核、拍板，长在一张工作台上。</p>
+    <div class="bento">
+      <article class="b-card b1" data-reveal>
+        <span class="k">01 / Goal contract</span>
+        <h3>目标契约</h3>
+        <p>把一句模糊的话，写成可执行、可检查的目标：目标说明、工作目录、检查命令、通过条件。交付物在执行后按变更清单核对。</p>
+        <div class="code">
+          <span class="g">goal</span> <span class="w">公众号阅读量提升</span><br>
+          <span class="g">outcome</span> 不刷量 / 不伪造截图<br>
+          <span class="g">cwd</span> ./work<br>
+          <span class="g">metric</span> 阅读量 <span class="w">&gt;= 2,000</span><br>
+          <span class="g">file</span> final.md + cover.png<br>
+          <span class="g">check</span> 标题一致 / 来源可追溯
+        </div>
+      </article>
+
+      <article class="b-card b2" data-reveal data-delay="70">
+        <span class="k">02 / Evidence record</span>
+        <h3>证据记录</h3>
+        <p>每次执行留下 run、evidence 和验收脚本；iCode 下另有变更清单，能回到改了哪些文件、用什么工具、什么时候发生。</p>
+        <div class="files">
+          <div class="file"><span>run.json</span><b>4 rounds</b></div>
+          <div class="file"><span>evidence.json</span><b>3 checks</b></div>
+          <div class="file"><span>final.md</span><b>recorded</b></div>
+        </div>
+      </article>
+
+      <article class="b-card b3" data-reveal>
+        <span class="k">03 / Optional review</span>
+        <h3>可选复核</h3>
+        <p>脚本先跑；需要第二意见时，再让 Agent 只读复核。复核与脚本分开，但仍用你配置的同一个 Agent，不替代脚本判定。</p>
+        <span class="badge"><i></i><span>Optional second opinion</span></span>
+      </article>
+
+      <article class="b-card b4" data-reveal data-delay="60">
+        <span class="k">04 / Human gate</span>
+        <h3>人工拍板</h3>
+        <p>通过、打回、写原因。关键节点必须有人签字，不让自动化替你做最终决定。</p>
+        <span class="badge"><i></i><span>Human in the loop</span></span>
+      </article>
+
+      <article class="b-card b5" data-reveal data-delay="120">
+        <span class="k">05 / Round ledger</span>
+        <h3>轮次账本</h3>
+        <p>第几轮、脚本结果、为什么被打回、下一轮带了什么原因，一眼看完。</p>
+        <span class="badge"><i></i><span>Every round accounted</span></span>
+      </article>
+
+      <article class="b-card b6" data-reveal>
+        <div>
+          <h3>本地优先，不锁定模型。</h3>
+          <p>工作台数据留在自己的机器上，Agent 用你已经在用的那一个。autoloop-goal 不替你选模型，也不主动上传工作区；Agent 调模型时的数据流向由它自己决定。</p>
+        </div>
+        <div class="local-tags">
+          <span>本地存储</span><span>Your API key</span><span>Your CLI agent</span><span>No vendor lock-in</span>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 场景 ===== -->
+<section class="sec" id="usecases">
+  <div class="wrap">
+    <div class="sec-label" data-reveal><span class="idx">04</span><span class="line"></span><span class="mono">Use cases</span></div>
+    <h2 data-reveal>可验收的目标，<br>不限于代码。</h2>
+    <p class="sec-intro" data-reveal>只要一件事能被描述成目标、能被检查、需要人来拍板，它就可以进入 autoloop-goal。</p>
+    <div class="use-grid">
+      <article class="use-card" data-reveal>
+        <div class="use-top"><span class="use-tag">内容运营</span><span class="use-arrow">↗</span></div>
+        <h3>公众号阅读量提升</h3>
+        <p class="quote">“把单篇阅读量从 1,200 做到 2,000，不刷量，标题与正文数据一致。”</p>
+        <div class="crit"><i></i><span>验收：阅读指标 / 来源链接 / 发布包文件</span></div>
+      </article>
+      <article class="use-card" data-reveal data-delay="70">
+        <div class="use-top"><span class="use-tag">产品交付</span><span class="use-arrow">↗</span></div>
+        <h3>复盘 PPT 一次做对</h3>
+        <p class="quote">“把这轮复盘做成 12 页 PPT，每个结论必须能追到 run.json。”</p>
+        <div class="crit"><i></i><span>验收：页数 / 数据来源 / 文件可打开</span></div>
+      </article>
+      <article class="use-card" data-reveal data-delay="140">
+        <div class="use-top"><span class="use-tag">增长实验</span><span class="use-arrow">↗</span></div>
+        <h3>4399 公开页 UV 200</h3>
+        <p class="quote">“把公开页当日 UV 做到 200，记录来源，不伪造后台截图。”</p>
+        <div class="crit"><i></i><span>验收：当日 UV / 渠道证据 / 归因说明</span></div>
+      </article>
+      <article class="use-card" data-reveal data-delay="210">
+        <div class="use-top"><span class="use-tag">重复运营</span><span class="use-arrow">↗</span></div>
+        <h3>每周竞品监控</h3>
+        <p class="quote">“每周手动跑一次竞品更新摘要，附 5 条原文链接，缺一条就算未完成。”</p>
+        <div class="crit"><i></i><span>验收：条目数 / 原文链接 / 执行时间</span></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ===== FAQ ===== -->
+<section class="sec" id="faq" style="background:var(--paper-2);">
+  <div class="wrap faq-layout">
+    <div class="faq-left" data-reveal>
+      <div class="sec-label"><span class="idx">05</span><span class="line"></span><span class="mono">FAQ</span></div>
+      <h2>先把问题<br>问清楚。</h2>
+      <p>如果你还在判断它是不是又一个 Agent 壳，下面几条应该能帮你快速排除。</p>
+    </div>
+    <div class="faq-list" data-reveal data-delay="80">
+      <div class="faq-item open">
+        <button class="faq-q" type="button" aria-expanded="true"><span class="q">autoloop-goal 和普通 AI Agent 有什么区别？</span><span class="plus">＋</span></button>
+        <div class="faq-a" style="max-height:120px"><p>普通 Agent 负责执行，autoloop-goal 负责“执行完之后算不算完成”。它把目标、证据、可选复核和人工拍板放在同一条流程里。你可以继续用原来的 Agent，只是多了一层验收工作台。</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" type="button" aria-expanded="false"><span class="q">autoloop 会把数据上传吗？</span><span class="plus">＋</span></button>
+        <div class="faq-a"><p>工作台默认本地运行，目标、轮次、证据文件落在本机，不依赖云端控制台。Agent 调模型时，提示词和它读到的文件是否上传，取决于你选的 CLI Agent 和模型服务商。</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" type="button" aria-expanded="false"><span class="q">现在是什么阶段？</span><span class="plus">＋</span></button>
+        <div class="faq-a"><p>早期版本，核心是目标工作台和脚本验收闭环。目标定时、交付物哈希快照、非 iCode 的变更账本、Agent 中途提问仍在迭代。适合愿意自己部署、自己接 Agent 的团队先用起来。</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 公众号文章 ===== -->
+<section class="article-band" id="story">
+  <div class="wrap">
+    <article class="article-card" data-reveal>
+      <div class="article-kicker">
+        <span class="tag">FIELD NOTE</span>
+        <span>2026-11-28</span>
+        <span>·</span>
+        <span>精神码农 / AI SOLOOK</span>
+      </div>
+      <div class="article-main">
+        <div>
+          <h2>AutoLoop-goal 让你的 Agent 目标不再漂移</h2>
+          <p>这不是产品说明，是一份折腾记录：从“许愿式开发”、目标 v1/v2 一路返工，到最后用轻 loop + 外部 verifier 跑通，还附了一个日活 UV 200 的真实目标案例。</p>
+        </div>
+        <a class="btn btn-lime article-link" href="https://mp.weixin.qq.com/s/lXNxsyPbNTLZv-FyfaPnDQ" target="_blank" rel="noopener"><span>读原文</span><span class="arr">↗</span></a>
+      </div>
+      <div class="article-note"><i></i><span>如果这篇对你有用，欢迎在文章末尾打赏作者。打赏在公众号内完成，本站不参与收款。</span></div>
+    </article>
+  </div>
+</section>
+
+<!-- ===== 两个版本 ===== -->
+<section class="sec" id="editions">
+  <div class="wrap">
+    <div class="sec-label" data-reveal><span class="idx">06</span><span class="line"></span><span class="mono">Choose your edition</span></div>
+    <h2 data-reveal>社区版自己跑。<br>团队版<em class="hl-lime">一起跑</em>。</h2>
+    <p class="sec-intro" data-reveal>同一个目标引擎，两种交付方式。个人从社区版开始；需要成员、角色和席位时，再申请团队版。</p>
+    <div class="edition-grid" data-reveal>
+      <article class="edition edition-community">
+        <div class="edition-head">
+          <span class="edition-kicker">COMMUNITY / OPEN SOURCE</span>
+          <span class="edition-tag">永久免费</span>
+        </div>
+        <h3>社区版</h3>
+        <p class="edition-sub">单用户本地 Web，MIT 许可，可离线部署。适合个人先把自己的目标跑起来。</p>
+        <ul class="edition-list">
+          <li>目标执行、脚本验收、人工拍板闭环</li>
+          <li>自带模型 Key，不锁定模型</li>
+          <li>MIT 许可，代码可审计、可修改</li>
+          <li>单用户、本地数据，不依赖云端账号</li>
+        </ul>
+        <div class="edition-cta">
+          <a class="btn btn-dark" href="https://github.com/Zhoubaochen/autoloop-goal" target="_blank" rel="noopener"><span>去 GitHub 拿源码</span><span class="arr">↗</span></a>
+        </div>
+        <p class="edition-note">社区版不含成员、席位与团队后台。装好后在浏览器打开本地工作台即可。</p>
+      </article>
+      <article class="edition edition-team">
+        <div class="edition-head">
+          <span class="edition-kicker">TEAM / PRIVATE BUILD</span>
+          <span class="edition-tag">邀请制 · 席位授权</span>
+        </div>
+        <h3>团队版</h3>
+        <p class="edition-sub">私有包，面向需要多人协作的团队。成员、授权、角色与席位统一管理。</p>
+        <ul class="edition-list">
+          <li>成员长期身份，可停用与轮换</li>
+          <li>RBAC 权限与席位授权</li>
+          <li>成员后台，团队内可追责</li>
+          <li>保留完整发证工具与团队测试</li>
+        </ul>
+        <div class="edition-cta">
+          <a class="btn btn-lime" href="https://my.feishu.cn/share/base/form/shrcnLJ3AjdHBdCBvJBvnkfHHZb" target="_blank" rel="noopener"><span>填写飞书申请表</span><span class="arr">↗</span></a>
+          <span class="button-email">飞书表单 · 公开填写</span>
+        </div>
+        <p class="edition-note">申请表请填写团队名称、规模、使用场景、部署方式和希望接入的 Agent 工具。团队版不公开分发。</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ===== CTA ===== -->
+<section class="cta" id="start">
+  <div class="wrap">
+    <div class="mono" data-reveal>Start with one goal</div>
+    <h2 data-reveal>把下一个目标，<br>交给 <span>autoloop-goal</span>。</h2>
+    <p data-reveal>从一句目标开始。跑完，拿证据来见你。你只需要在最后一页做决定。</p>
+    <div class="cta-actions" data-reveal>
+      <button class="btn btn-lime" type="button" id="agentInstallBtn"><span>让 Agent 帮我装</span><span class="arr">↗</span></button>
+      <a class="btn btn-ghost" href="https://github.com/Zhoubaochen/autoloop-goal" target="_blank" rel="noopener"><span>社区版 · GitHub</span><span class="arr">↗</span></a>
+      <a class="btn btn-ghost" href="https://my.feishu.cn/share/base/form/shrcnLJ3AjdHBdCBvJBvnkfHHZb" target="_blank" rel="noopener"><span>团队版 · 表单申请</span><span class="arr">↗</span></a>
+    </div>
+    <div class="cta-note" data-reveal><i></i><span>社区版 MIT · 永久免费；团队版私有包 · 席位授权</span></div>
+  </div>
+</section>
+</main>
+
+<!-- ===== 让 Agent 帮我装 ===== -->
+<div class="install-modal" id="installModal" role="dialog" aria-modal="true" aria-labelledby="installTitle" hidden>
+  <div class="install-card">
+    <div class="install-head">
+      <div>
+        <div class="mono">Install by agent</div>
+        <h3 id="installTitle">把这段发给你的 Agent。</h3>
+      </div>
+      <button class="install-close" type="button" data-close-install aria-label="关闭">×</button>
+    </div>
+    <p class="install-sub">本项目是 Python 版：优先用本地离线包；没有包时从官方 GitHub 仓库安装。不装 Node；它会在本机读说明、初始化并跑验证，遇到权限或系统改动会先问你。</p>
+    <div class="install-meta"><span>Python 3.8+</span><span>离线优先</span><span>无 Node</span></div>
+    <pre class="install-code" id="installPrompt">你在这台机器上帮我安装 autoloop-goal（Python 版），装完并跑一遍验证。
+
+优先用我给你的本地离线包；有包时先问我要完整路径。没有包，就从官方 GitHub 仓库 https://github.com/Zhoubaochen/autoloop-goal 安装。除了这个仓库，不要从其他网站下载，也不要装 Node 版。
+
+然后按仓库或包里的说明执行：
+1. 确认 Python 3.8+ 可用（Windows 用 python 或 py，Linux 用 python3）。没有就停下来告诉我，不要自己联网装 Python。
+2. 有离线包就解压到固定目录；没有就克隆上面的官方仓库。确认目录里有 autoloop/、examples/、bin/；先读 README 对应系统的安装与部署说明，按本机系统执行。
+3. 初始化配置：复制 examples/config.example.json 到 ~/.agent-autoloop/config.json；Windows 是 %USERPROFILE%\.agent-autoloop\config.json。已有目录先备份，不要覆盖我的数据。
+4. 启动：Linux / 麒麟用 ./autoloop.sh start，Windows 用 .\autoloop.ps1 start；然后请求 /v1/health，确认返回 200。
+5. 检测本机可用的命令行 Agent（iCode / opencode / Claude Code / Codex），最后告诉我：版本、安装目录、数据目录、访问地址、检测到的 Agent，以及怎么添加第一个目标。
+
+不要替我登录任何账号，不要读取或复制登录凭据。需要管理员权限、改系统配置、建软链、装 systemd 或覆盖已有数据目录时，先问我。
+遇到端口占用、权限或依赖错误，先给具体错误和修复方案，不要删我的数据目录。</pre>
+    <div class="install-actions">
+      <button class="btn btn-dark" type="button" id="copyInstallPrompt"><span>复制提示词</span><span class="arr">⧉</span></button>
+    </div>
+    <p class="install-hint">安装器不会替你登录 Agent；模型和 API Key 仍用你自己的配置。</p>
+  </div>
+</div>
+
+<!-- ===== 页脚 ===== -->
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer-top">
+      <div>
+        <a class="brand" href="#top">
+          <span class="brand-mark">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M19 12a7 7 0 1 1-2.2-5" fill="none" stroke="currentColor" stroke-width="2.2"/>
+              <path d="M17.6 3.2v4.2h-4.2" fill="none" stroke="currentColor" stroke-width="2.2"/>
+              <circle cx="12" cy="12" r="1.7" fill="currentColor"/>
+            </svg>
+          </span>
+          <span>autoloop-goal</span>
+        </a>
+        <div class="footer-tag">让 AI 按目标干活，<br>干完拿证据说话。</div>
+      </div>
+      <div class="footer-links">
+        <div class="footer-col">
+          <span class="h">Product</span>
+          <a href="#product">产品</a>
+          <a href="#how">工作方式</a>
+          <a href="#features">能力</a>
+          <a href="#usecases">场景</a>
+          <a href="#editions">版本</a>
+        </div>
+        <div class="footer-col">
+          <span class="h">Resources</span>
+          <a href="#faq">FAQ</a>
+          <a href="https://github.com/Zhoubaochen/autoloop-goal" target="_blank" rel="noopener">社区版 GitHub ↗</a>
+          <a href="https://my.feishu.cn/share/base/form/shrcnLJ3AjdHBdCBvJBvnkfHHZb" target="_blank" rel="noopener">团队版表单申请 ↗</a>
+          <a href="https://mp.weixin.qq.com/s/lXNxsyPbNTLZv-FyfaPnDQ" target="_blank" rel="noopener">公众号原文 ↗</a>
+          <a href="#start">快速开始</a>
+          <a href="#start" data-open-install>离线安装</a>
+        </div>
+        <div class="footer-col">
+          <span class="h">Contact</span>
+          <a href="#top">回到顶部 ↑</a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="left">
+        <span>© <span id="year">2026</span> autoloop-goal</span>
+        <span class="status"><i></i><span>Local-first · Early build</span></span>
+      </div>
+      <span>目标执行与验收工作台 · 界面示意不构成交付承诺</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* ===== 滚动进入 ===== */
+(function(){
+  var items = document.querySelectorAll('[data-reveal]');
+  if(!('IntersectionObserver' in window)){
+    items.forEach(function(el){ el.classList.add('in'); });
+    return;
+  }
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(entry){
+      if(entry.isIntersecting){
+        var delay = parseInt(entry.target.getAttribute('data-delay') || '0', 10);
+        setTimeout(function(){ entry.target.classList.add('in'); }, delay);
+        io.unobserve(entry.target);
+      }
+    });
+  }, {threshold:0.12, rootMargin:'0px 0px -8% 0px'});
+  items.forEach(function(el){ io.observe(el); });
+})();
+
+/* ===== 产品窗口 Tab ===== */
+(function(){
+  var tabs = document.querySelectorAll('[data-app-tab]');
+  var panels = document.querySelectorAll('[data-app-panel]');
+  tabs.forEach(function(tab){
+    tab.addEventListener('click', function(){
+      var name = tab.getAttribute('data-app-tab');
+      tabs.forEach(function(t){ t.classList.toggle('active', t === tab); });
+      panels.forEach(function(p){ p.classList.toggle('active', p.getAttribute('data-app-panel') === name); });
+    });
+  });
+})();
+
+/* ===== FAQ ===== */
+(function(){
+  var items = document.querySelectorAll('.faq-item');
+  items.forEach(function(item){
+    var btn = item.querySelector('.faq-q');
+    var panel = item.querySelector('.faq-a');
+    function set(open){
+      item.classList.toggle('open', open);
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      panel.style.maxHeight = open ? (panel.scrollHeight + 8) + 'px' : '0px';
+    }
+    if(item.classList.contains('open')){ set(true); }
+    btn.addEventListener('click', function(){
+      var willOpen = !item.classList.contains('open');
+      items.forEach(function(other){
+        if(other !== item){ other.classList.remove('open'); other.querySelector('.faq-a').style.maxHeight = '0px'; other.querySelector('.faq-q').setAttribute('aria-expanded','false'); }
+      });
+      set(willOpen);
+    });
+  });
+})();
+
+/* ===== 移动菜单 ===== */
+(function(){
+  var burger = document.querySelector('.nav-burger');
+  var links = document.querySelector('.nav-links');
+  if(!burger || !links) return;
+  burger.addEventListener('click', function(){
+    var open = links.style.display === 'flex';
+    if(open){
+      links.style.display = '';
+      burger.setAttribute('aria-expanded','false');
+    } else {
+      links.style.display = 'flex';
+      links.style.position = 'absolute';
+      links.style.top = '64px';
+      links.style.left = '18px';
+      links.style.right = '18px';
+      links.style.background = 'var(--paper)';
+      links.style.border = '1px solid var(--line)';
+      links.style.borderRadius = '14px';
+      links.style.padding = '18px';
+      links.style.flexDirection = 'column';
+      links.style.alignItems = 'flex-start';
+      links.style.boxShadow = '0 18px 40px rgba(17,19,15,.12)';
+      burger.setAttribute('aria-expanded','true');
+    }
+  });
+  links.querySelectorAll('a').forEach(function(a){
+    a.addEventListener('click', function(){ links.style.display=''; burger.setAttribute('aria-expanded','false'); });
+  });
+})();
+
+/* ===== 让 Agent 帮我装 ===== */
+(function(){
+  var modal = document.getElementById('installModal');
+  var openBtn = document.getElementById('agentInstallBtn');
+  var copyBtn = document.getElementById('copyInstallPrompt');
+  var promptBox = document.getElementById('installPrompt');
+  if(!modal || !openBtn || !promptBox) return;
+
+  function setOpen(open){
+    modal.classList.toggle('open', open);
+    modal.hidden = !open;
+    document.body.style.overflow = open ? 'hidden' : '';
+    if(open){ openBtn.blur(); }
+  }
+  openBtn.addEventListener('click', function(){ setOpen(true); });
+  document.querySelectorAll('[data-open-install]').forEach(function(el){
+    el.addEventListener('click', function(e){ e.preventDefault(); setOpen(true); });
+  });
+  modal.querySelectorAll('[data-close-install]').forEach(function(el){
+    el.addEventListener('click', function(){ setOpen(false); });
+  });
+  modal.addEventListener('click', function(e){
+    if(e.target === modal){ setOpen(false); }
+  });
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape' && modal.classList.contains('open')){ setOpen(false); }
+  });
+
+  if(copyBtn){
+    copyBtn.addEventListener('click', function(){
+      var text = promptBox.textContent;
+      var done = function(){
+        var label = copyBtn.querySelector('span');
+        var old = label.textContent;
+        label.textContent = '已复制';
+        copyBtn.disabled = true;
+        setTimeout(function(){ label.textContent = old; copyBtn.disabled = false; }, 1600);
+      };
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(text).then(done, function(){ fallback(); });
+      } else {
+        fallback();
+      }
+      function fallback(){
+        var range = document.createRange();
+        range.selectNodeContents(promptBox);
+        var sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(range);
+        try { document.execCommand('copy'); done(); } catch(e) {}
+        sel.removeAllRanges();
+      }
+    });
+  }
+})();
+
+/* ===== 年份 ===== */
+document.getElementById('year').textContent = new Date().getFullYear();
+</script>
+</body>
+</html>
