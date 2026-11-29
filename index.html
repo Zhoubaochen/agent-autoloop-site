@@ -408,6 +408,7 @@ h2{font-size:clamp(36px,4.4vw,60px);line-height:1.1;letter-spacing:-.05em;font-w
 }
 .b3 .badge i,.b4 .badge i,.b5 .badge i{width:4px;height:4px;border-radius:50%;background:var(--lime-deep);display:block;}
 .b6{grid-column:span 12;min-height:0;display:grid;grid-template-columns:1.1fr .9fr;gap:24px;align-items:center;padding:30px 34px;}
+.b6 .k{margin-bottom:16px;}
 .b6 h3{font-size:26px;margin:0 0 6px;}
 .b6 p{max-width:480px;}
 .b6 .local-tags{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;}
@@ -1127,6 +1128,7 @@ html[data-theme="dark"] .install-close{color:#A2AC9D;}
 
       <article class="b-card b6" data-reveal>
         <div>
+          <span class="k">06 / 本地优先</span>
           <h3>本地优先，不锁定模型。</h3>
           <p>工作台数据留在自己的机器上，Agent 用你已经在用的那一个。autoloop-goal 不替你选模型，也不主动上传工作区；Agent 调模型时的数据流向由它自己决定。</p>
         </div>
@@ -1137,7 +1139,7 @@ html[data-theme="dark"] .install-close{color:#A2AC9D;}
 
       <article class="b-card b7" data-reveal>
         <div>
-          <span class="k">06 / 零 Token 执行</span>
+          <span class="k">07 / 零 Token 执行</span>
           <h3>命令型 Agent 和 Mock Agent，<br>不花 token 也能跑。</h3>
           <p>不是所有任务都值得调用大模型。脚本、巡检、定时检查、通知可以交给 command 型 Agent；需要演示或联调时，用 Mock Agent 离线跑通整条链路。AutoLoop 只负责调度、留痕和失败上报。</p>
           <span class="zero-chip"><i></i><span>不接模型 · 零 Token</span></span>
@@ -1799,7 +1801,6 @@ html[data-theme="dark"] .install-close{color:#A2AC9D;}
   "你的 API Key": "Your API key",
   "你的 CLI Agent": "Your CLI agent",
   "不锁定厂商": "No vendor lock-in",
-  "06 / 零 Token 执行": "06 / Zero-token execution",
   "不接模型 · 零 Token": "NO LLM · NO TOKEN",
   "命令型": "COMMAND",
   "模拟型": "MOCK",
@@ -1815,7 +1816,9 @@ html[data-theme="dark"] .install-close{color:#A2AC9D;}
   "联系": "Contact",
   "本地优先 · 早期版本": "Local-first · Early build",
   "自定义 CLI": "Custom CLI",
-  "模拟请求台": "Mock console"
+  "模拟请求台": "Mock console",
+  "07 / 零 Token 执行": "07 / Zero-token execution",
+  "06 / 本地优先": "06 / Local-first"
 };;
   var PROMPT_EN = "You are installing autoloop-goal (Python edition) on this machine for me. Finish the install and run the verification.\n\nPrefer the local offline package I give you; if you have one, ask me for the full path first. If not, install from the official GitHub repo https://github.com/Zhoubaochen/autoloop-goal. Do not download from any other site, and do not install the Node edition.\n\nThen follow the instructions in the repo or package:\n1. Confirm Python 3.8+ is available (python or py on Windows, python3 on Linux). If not, stop and tell me; do not install Python yourself.\n2. If there is an offline package, unzip it to a fixed directory; otherwise clone the official repo. Confirm the directory contains autoloop/, examples/, and bin/; read the README section for this OS first, then follow it.\n3. Initialize config: copy examples/config.example.json to ~/.agent-autoloop/config.json; on Windows, %USERPROFILE%\\.agent-autoloop\\config.json. Back up any existing directory; do not overwrite my data.\n4. Start: Linux / Kylin use ./autoloop.sh start; Windows use .\\autoloop.ps1 start; then request /v1/health and confirm it returns 200.\n5. Detect available CLI Agents (iCode / opencode / Claude Code / Codex) and report: version, install directory, data directory, access URL, detected Agents, and how to add the first goal.\n\nDo not log in to any account for me, and do not read or copy credentials. Ask me before admin rights, system config changes, symlinks, systemd, or overwriting my data directory.\nIf you hit port conflicts, permission, or dependency errors, give me the exact error and a fix first; do not delete my data directory.";
   var ATTR_EN = {
