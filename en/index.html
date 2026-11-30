@@ -1201,6 +1201,18 @@ html[data-theme="dark"] .install-close{color:#A2AC9D;}
   <meta property="og:url" content="https://zhoubaochen.github.io/agent-autoloop-site/en/" />
 <!-- Umami analytics -->
 <script defer src="https://cloud.umami.is/script.js" data-website-id="0de32b53-38b2-41ed-adeb-6db1af797a30"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  document.querySelectorAll('video').forEach(function (video) {
+    video.addEventListener('play', function () {
+      if (window.umami && !video.dataset.demoPlayTracked) {
+        video.dataset.demoPlayTracked = '1';
+        umami.track('demo_play');
+      }
+    });
+  });
+});
+</script>
 </head>
 <body>
 
@@ -1390,7 +1402,7 @@ html[data-theme="dark"] .install-close{color:#A2AC9D;}
       </div>
     </div>
     <figure class="demo-player">
-      <video controls playsinline preload="metadata" poster="./assets/demo-poster.jpg?v=3" data-umami-event="demo_play">
+      <video controls playsinline preload="metadata" poster="./assets/demo-poster.jpg?v=3">
         <source src="./assets/autoloop-zero-token-demo-narrated.mp4?v=4" type="video/mp4">
         Your browser does not support the video tag.
       </video>
