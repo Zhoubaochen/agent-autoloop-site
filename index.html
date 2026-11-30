@@ -1047,6 +1047,7 @@ html[data-theme="dark"] .faq-fab .qmark{background:var(--dark);color:var(--lime)
 .theme-icon{font-size:15px;line-height:1;}
 .lang-btn{
   height:40px;padding:0 13px;border:1px solid var(--line);border-radius:999px;
+  display:inline-flex;align-items:center;justify-content:center;
   font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:var(--ink);
   transition:background .2s ease,border-color .2s ease;
 }
@@ -1384,27 +1385,27 @@ document.addEventListener('DOMContentLoaded', function () {
   <div class="wrap">
     <div class="demo-head">
       <div>
-        <div class="eyebrow demo-eyebrow"><span class="eyebrow-line"></span><span class="mono">零 TOKEN 演示</span></div>
-        <h2>30 条提交进来。<br><em>6 个合格客户出去。</em></h2>
+        <div class="eyebrow demo-eyebrow"><span class="eyebrow-line"></span><span class="mono">新版工作台演示</span></div>
+        <h2>把目标交给 Agent。<br><em>每一步，都有证据。</em></h2>
       </div>
       <div class="demo-copy">
-        <p>看一个真实的 AutoLoop 目标拉取匿名飞书表单，清洗异常行、去重、按 ICP 筛选，最后停下来等人工确认。没有提示词，没有模型调用，没有 Token。</p>
-        <div class="demo-meta"><span>1 分钟演示</span><span>中文旁白</span><span>匿名样例数据</span><span>产物可复现</span></div>
+        <p>这是 AutoLoop 0.20.8 的完整工作台：概览、目标、自动化任务、系统管理。定义、执行、验收和拍板收在同一页，失败留下原因，最后一步永远由你确认。</p>
+        <div class="demo-meta"><span>1 分钟演示</span><span>中文旁白</span><span>0.20.8 新版界面</span><span>真实数据</span></div>
       </div>
     </div>
     <figure class="demo-player">
-      <video controls playsinline preload="metadata" poster="./assets/demo-zh-poster.jpg">
-        <source src="./assets/autoloop-zero-token-demo-zh-narrated-v4.mp4" type="video/mp4">
+      <video controls playsinline preload="metadata" poster="./assets/demo-zh-poster.jpg?v=4">
+        <source src="./assets/autoloop-zero-token-demo-zh-narrated-v5.mp4" type="video/mp4">
         你的浏览器不支持视频播放。
       </video>
-      <figcaption><span>AutoLoop 中文界面 · 中文旁白 · 真实执行、真实检查</span><span>0 次模型调用 · 0 Token</span></figcaption>
+      <figcaption><span>AutoLoop 0.20.8 · 中文旁白 · 概览、目标、自动化任务与系统管理</span><span>真实数据 · 可核对证据</span></figcaption>
     </figure>
     <div class="demo-stats">
-      <div><b>30</b><span>提交</span></div>
-      <div><b>14</b><span>无效剔除</span></div>
-      <div><b>5</b><span>重复剔除</span></div>
-      <div><b class="hot">6</b><span>合格客户</span></div>
-      <div><b class="hot">0</b><span>Token</span></div>
+      <div><b>3</b><span>目标</span></div>
+      <div><b>11</b><span>执行记录</span></div>
+      <div><b>4</b><span>自动化规则</span></div>
+      <div><b class="hot">2</b><span>待拍板</span></div>
+      <div><b class="hot">44%</b><span>平均达成</span></div>
     </div>
   </div>
 </section>
