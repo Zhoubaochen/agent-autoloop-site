@@ -1199,6 +1199,8 @@ html[data-theme="dark"] .install-close{color:#A2AC9D;}
   <meta property="og:title" content="autoloop-goal — Make AI work, without drift." />
   <meta property="og:description" content="A goal-driven workbench that makes AI agents finish with evidence, then waits for your call." />
   <meta property="og:url" content="https://zhoubaochen.github.io/agent-autoloop-site/en/" />
+<!-- Umami analytics -->
+<script defer src="https://cloud.umami.is/script.js" data-website-id="0de32b53-38b2-41ed-adeb-6db1af797a30"></script>
 </head>
 <body>
 
@@ -1227,7 +1229,7 @@ html[data-theme="dark"] .install-close{color:#A2AC9D;}
     </a>
     <nav class="nav-links" aria-label="Main navigation">
       <a href="#product">Product</a>
-      <a href="#demo">Demo</a>
+      <a href="#demo" data-umami-event="demo_click" data-umami-event-position="nav">Demo</a>
       <a href="#how">How it works</a>
       <a href="#features">Capabilities</a>
       <a href="#usecases">Use cases</a>
@@ -1258,7 +1260,7 @@ html[data-theme="dark"] .install-close{color:#A2AC9D;}
     </div>
       <div class="hero-aside in" data-reveal="" data-delay="80">
       <div class="hero-cta">
-        <a class="btn btn-dark" href="#how"><span>See how it runs</span><span class="arr">↓</span></a>
+        <a class="btn btn-dark" href="#how" data-umami-event="demo_click" data-umami-event-position="hero"><span>See how it runs</span><span class="arr">↓</span></a>
         <a class="btn btn-ghost" href="#start"><span>View quick start</span><span class="arr">↗</span></a>
       </div>
       <div class="hero-meta">
@@ -1388,7 +1390,7 @@ html[data-theme="dark"] .install-close{color:#A2AC9D;}
       </div>
     </div>
     <figure class="demo-player">
-      <video controls playsinline preload="metadata" poster="./assets/demo-poster.jpg?v=3">
+      <video controls playsinline preload="metadata" poster="./assets/demo-poster.jpg?v=3" data-umami-event="demo_play">
         <source src="./assets/autoloop-zero-token-demo-narrated.mp4?v=4" type="video/mp4">
         Your browser does not support the video tag.
       </video>
@@ -1641,7 +1643,7 @@ html[data-theme="dark"] .install-close{color:#A2AC9D;}
           <li>Single user, local data, no cloud account required</li>
         </ul>
         <div class="edition-cta">
-          <a class="btn btn-dark" href="https://github.com/Zhoubaochen/autoloop-goal" target="_blank" rel="noopener"><span>Get the source on GitHub</span><span class="arr">↗</span></a>
+          <a class="btn btn-dark" href="https://github.com/Zhoubaochen/autoloop-goal" target="_blank" rel="noopener" data-umami-event="github_click"><span>Get the source on GitHub</span><span class="arr">↗</span></a>
         </div>
         <p class="edition-note">The community edition has no members, seats, or team admin. After install, open the local workbench in your browser.</p>
       </article>
@@ -1676,7 +1678,7 @@ html[data-theme="dark"] .install-close{color:#A2AC9D;}
     <p data-reveal="">Start with one goal. When it finishes, it brings the evidence. You only decide on the last page.</p>
     <div class="cta-actions" data-reveal="">
       <button class="btn btn-lime" type="button" id="agentInstallBtn"><span>Have an Agent install it</span><span class="arr">↗</span></button>
-      <a class="btn btn-ghost" href="https://github.com/Zhoubaochen/autoloop-goal" target="_blank" rel="noopener"><span>Community · GitHub</span><span class="arr">↗</span></a>
+      <a class="btn btn-ghost" href="https://github.com/Zhoubaochen/autoloop-goal" target="_blank" rel="noopener" data-umami-event="github_click"><span>Community · GitHub</span><span class="arr">↗</span></a>
       <a class="btn btn-ghost" href="https://my.feishu.cn/share/base/form/shrcnLJ3AjdHBdCBvJBvnkfHHZb" target="_blank" rel="noopener"><span>Team edition · form</span><span class="arr">↗</span></a>
     </div>
     <div class="cta-note" data-reveal=""><i></i><span>Community MIT · free forever; team edition private package · seat licensing</span></div>
@@ -1774,7 +1776,7 @@ If you hit port conflicts, permission, or dependency errors, give me the exact e
         <div class="footer-col">
           <span class="h">Resources</span>
           <a href="#faq" data-open-faq="">FAQ</a>
-          <a href="https://github.com/Zhoubaochen/autoloop-goal" target="_blank" rel="noopener">Community GitHub ↗</a>
+          <a href="https://github.com/Zhoubaochen/autoloop-goal" target="_blank" rel="noopener" data-umami-event="github_click">Community GitHub ↗</a>
           <a href="https://my.feishu.cn/share/base/form/shrcnLJ3AjdHBdCBvJBvnkfHHZb" target="_blank" rel="noopener">Team edition form ↗</a>
           <a href="https://mp.weixin.qq.com/s/lXNxsyPbNTLZv-FyfaPnDQ" target="_blank" rel="noopener">WeChat article ↗</a>
           <a href="#start">Quick start</a>

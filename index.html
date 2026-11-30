@@ -1194,6 +1194,8 @@ html[data-theme="dark"] .install-close{color:#A2AC9D;}
 }
 
 </style>
+<!-- Umami analytics -->
+<script defer src="https://cloud.umami.is/script.js" data-website-id="0de32b53-38b2-41ed-adeb-6db1af797a30"></script>
 </head>
 <body>
 
@@ -1222,7 +1224,7 @@ html[data-theme="dark"] .install-close{color:#A2AC9D;}
     </a>
     <nav class="nav-links" aria-label="主导航">
       <a href="#product">产品</a>
-      <a href="#demo">演示</a>
+      <a href="#demo" data-umami-event="demo_click" data-umami-event-position="nav">演示</a>
       <a href="#how">工作方式</a>
       <a href="#features">能力</a>
       <a href="#usecases">场景</a>
@@ -1253,7 +1255,7 @@ html[data-theme="dark"] .install-close{color:#A2AC9D;}
     </div>
       <div class="hero-aside" data-reveal data-delay="80">
       <div class="hero-cta">
-        <a class="btn btn-dark" href="#how"><span>看它怎么跑</span><span class="arr">↓</span></a>
+        <a class="btn btn-dark" href="#how" data-umami-event="demo_click" data-umami-event-position="hero"><span>看它怎么跑</span><span class="arr">↓</span></a>
         <a class="btn btn-ghost" href="#start"><span>查看快速开始</span><span class="arr">↗</span></a>
       </div>
       <div class="hero-meta">
@@ -1382,7 +1384,7 @@ html[data-theme="dark"] .install-close{color:#A2AC9D;}
       </div>
     </div>
     <figure class="demo-player">
-      <video controls playsinline preload="metadata" poster="./assets/demo-zh-poster.jpg">
+      <video controls playsinline preload="metadata" poster="./assets/demo-zh-poster.jpg" data-umami-event="demo_play">
         <source src="./assets/autoloop-zero-token-demo-zh-narrated-v4.mp4" type="video/mp4">
         你的浏览器不支持视频播放。
       </video>
@@ -1636,7 +1638,7 @@ html[data-theme="dark"] .install-close{color:#A2AC9D;}
           <li>单用户、本地数据，不依赖云端账号</li>
         </ul>
         <div class="edition-cta">
-          <a class="btn btn-dark" href="https://github.com/Zhoubaochen/autoloop-goal" target="_blank" rel="noopener"><span>去 GitHub 拿源码</span><span class="arr">↗</span></a>
+          <a class="btn btn-dark" href="https://github.com/Zhoubaochen/autoloop-goal" target="_blank" rel="noopener" data-umami-event="github_click"><span>去 GitHub 拿源码</span><span class="arr">↗</span></a>
         </div>
         <p class="edition-note">社区版不含成员、席位与团队后台。装好后在浏览器打开本地工作台即可。</p>
       </article>
@@ -1671,7 +1673,7 @@ html[data-theme="dark"] .install-close{color:#A2AC9D;}
     <p data-reveal>从一句目标开始。跑完，拿证据来见你。你只需要在最后一页做决定。</p>
     <div class="cta-actions" data-reveal>
       <button class="btn btn-lime" type="button" id="agentInstallBtn"><span>让 Agent 帮我装</span><span class="arr">↗</span></button>
-      <a class="btn btn-ghost" href="https://github.com/Zhoubaochen/autoloop-goal" target="_blank" rel="noopener"><span>社区版 · GitHub</span><span class="arr">↗</span></a>
+      <a class="btn btn-ghost" href="https://github.com/Zhoubaochen/autoloop-goal" target="_blank" rel="noopener" data-umami-event="github_click"><span>社区版 · GitHub</span><span class="arr">↗</span></a>
       <a class="btn btn-ghost" href="https://my.feishu.cn/share/base/form/shrcnLJ3AjdHBdCBvJBvnkfHHZb" target="_blank" rel="noopener"><span>团队版 · 表单申请</span><span class="arr">↗</span></a>
     </div>
     <div class="cta-note" data-reveal><i></i><span>社区版 MIT · 永久免费；团队版私有包 · 席位授权</span></div>
@@ -1769,7 +1771,7 @@ html[data-theme="dark"] .install-close{color:#A2AC9D;}
         <div class="footer-col">
           <span class="h">资源</span>
           <a href="#faq" data-open-faq>常见问题</a>
-          <a href="https://github.com/Zhoubaochen/autoloop-goal" target="_blank" rel="noopener">社区版 GitHub ↗</a>
+          <a href="https://github.com/Zhoubaochen/autoloop-goal" target="_blank" rel="noopener" data-umami-event="github_click">社区版 GitHub ↗</a>
           <a href="https://my.feishu.cn/share/base/form/shrcnLJ3AjdHBdCBvJBvnkfHHZb" target="_blank" rel="noopener">团队版表单申请 ↗</a>
           <a href="https://mp.weixin.qq.com/s/lXNxsyPbNTLZv-FyfaPnDQ" target="_blank" rel="noopener">公众号原文 ↗</a>
           <a href="#start">快速开始</a>
