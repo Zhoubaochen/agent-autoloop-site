@@ -5,7 +5,8 @@
 <script>(function(){try{var t=localStorage.getItem("autoloop-theme");if(!t){t=(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light";}if(t==="dark"){document.documentElement.setAttribute("data-theme","dark");}}catch(e){}})();</script>
 <title>autoloop-goal — Make AI work, without drift.</title>
 <meta name="description" content="autoloop-goal is an AI Agent goal execution and acceptance workbench. You set the goal, the Agent executes, scripts verify first, files are checked, optional review follows, and you make the final call.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2311130F'/%3E%3Cpath d='M25 16a9 9 0 1 1-2.6-6.3' fill='none' stroke='%23C9FF4A' stroke-width='3'/%3E%3Cpath d='M22.5 6v5h-5' fill='none' stroke='%23C9FF4A' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="icon" type="image/png" sizes="64x64" href="../assets/ag-icon-64.png">
+<link rel="apple-touch-icon" href="../assets/ag-icon-512.png">
 <link rel="preconnect" href="https://miaoda.feishu.cn">
 <link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Space+Grotesk:wght@400;500;600;700&amp;family=Noto+Sans+SC:wght@400;500;700;900&amp;family=Noto+Serif+SC:wght@600;700&amp;display=swap">
 <style>
@@ -83,9 +84,9 @@ img,svg{display:block;}
 .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;letter-spacing:-.035em;}
 .brand-mark{
   width:32px;height:32px;border-radius:9px;background:var(--ink);color:var(--lime);
-  display:flex;align-items:center;justify-content:center;flex:0 0 auto;
+  display:flex;align-items:center;justify-content:center;flex:0 0 auto;padding:4px;box-sizing:border-box;overflow:hidden;
 }
-.brand-mark svg{width:19px;height:19px;}
+.brand-mark img{width:100%;height:100%;object-fit:contain;}
 .brand .beta{
   font-family:var(--mono);font-size:9px;letter-spacing:.12em;color:var(--muted);
   border:1px solid var(--line);border-radius:999px;padding:3px 6px;margin-left:2px;
@@ -1230,11 +1231,7 @@ document.addEventListener('DOMContentLoaded', function () {
   <div class="wrap nav-inner">
     <a class="brand" href="#top" aria-label="autoloop-goal home">
       <span class="brand-mark">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M19 12a7 7 0 1 1-2.2-5" fill="none" stroke="currentColor" stroke-width="2.2"></path>
-          <path d="M17.6 3.2v4.2h-4.2" fill="none" stroke="currentColor" stroke-width="2.2"></path>
-          <circle cx="12" cy="12" r="1.7" fill="currentColor"></circle>
-        </svg>
+        <img src="../assets/ag-mark-tight.png" alt="" width="24" height="24">
       </span>
       <span>autoloop-goal</span>
       <span class="beta">EARLY</span>
@@ -1766,11 +1763,7 @@ If you hit port conflicts, permission, or dependency errors, give me the exact e
       <div>
         <a class="brand" href="#top">
           <span class="brand-mark">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M19 12a7 7 0 1 1-2.2-5" fill="none" stroke="currentColor" stroke-width="2.2"></path>
-              <path d="M17.6 3.2v4.2h-4.2" fill="none" stroke="currentColor" stroke-width="2.2"></path>
-              <circle cx="12" cy="12" r="1.7" fill="currentColor"></circle>
-            </svg>
+            <img src="../assets/ag-mark-tight.png" alt="" width="24" height="24">
           </span>
           <span>autoloop-goal</span>
         </a>
