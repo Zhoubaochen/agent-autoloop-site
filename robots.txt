@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://zhoubaochen.github.io/agent-autoloop-site/sitemap.xml
