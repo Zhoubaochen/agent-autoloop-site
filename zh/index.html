@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#F4F2E9" />
 <script>(function(){try{var t=localStorage.getItem("autoloop-theme");if(!t){t=(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light";}if(t==="dark"){document.documentElement.setAttribute("data-theme","dark");}}catch(e){}})();</script>
 <title>autoloop-goal — 让 AI 干活，不再漂移</title>
-<meta name="description" content="autoloop-goal 是一个 AI Agent 目标执行与验收工作台。给目标，Agent 执行，脚本先验，文件核对，可选复核，最后由你拍板。" />
+<meta name="description" content="autoloop-goal 是一个跑在本机的 AI 交付工作台：目标带证据落地，软件工厂把 issue 变成工单，走设计、开发、人工审过的测试、CI 与合并，最后由你拍板。" />
 <link rel="icon" type="image/png" sizes="64x64" href="../assets/ag-icon-64.png">
 <link rel="apple-touch-icon" href="../assets/ag-icon-512.png">
 <link rel="preconnect" href="https://miaoda.feishu.cn" />
@@ -83,7 +83,7 @@ img,svg{display:block;}
   border-bottom:1px solid rgba(17,19,15,.12);
 }
 .nav-inner{height:74px;display:flex;align-items:center;justify-content:space-between;gap:24px;}
-.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;letter-spacing:-.035em;}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;letter-spacing:-.035em;white-space:nowrap;flex:0 0 auto;}
 .brand-mark{
   width:32px;height:32px;border-radius:9px;background:var(--ink);color:var(--lime);
   display:flex;align-items:center;justify-content:center;flex:0 0 auto;padding:4px;box-sizing:border-box;overflow:hidden;
@@ -93,7 +93,7 @@ img,svg{display:block;}
   font-family:var(--mono);font-size:9px;letter-spacing:.12em;color:var(--muted);
   border:1px solid var(--line);border-radius:999px;padding:3px 6px;margin-left:2px;
 }
-.nav-links{display:flex;align-items:center;gap:28px;font-size:13px;color:#3F433A;}
+.nav-links{display:flex;align-items:center;gap:20px;font-size:13px;color:#3F433A;white-space:nowrap;}
 .nav-links a{position:relative;padding:4px 0;}
 .nav-links a::after{
   content:"";position:absolute;left:0;bottom:-2px;width:0;height:2px;background:var(--ink);transition:width .25s ease;
@@ -779,6 +779,62 @@ h2{font-size:clamp(36px,4.4vw,60px);line-height:1.1;letter-spacing:-.05em;font-w
 .footer-bottom .status{display:inline-flex;align-items:center;gap:6px;}
 .footer-bottom .status i{width:5px;height:5px;border-radius:50%;background:var(--lime);display:block;}
 
+/* ===== 软件工厂 ===== */
+.fac-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);margin-top:44px;
+  border-top:1px solid var(--line);border-left:1px solid var(--line);
+}
+.fac-card{
+  position:relative;display:flex;flex-direction:column;min-height:196px;
+  padding:24px 24px 22px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);
+}
+.fac-card .no{font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;color:var(--muted);}
+.fac-card h3{font-size:19px;line-height:1.28;letter-spacing:-.03em;margin:26px 0 8px;}
+.fac-card p{font-size:12.5px;line-height:1.8;color:var(--muted);margin:0;}
+.fac-card .gate{
+  margin-top:auto;padding-top:16px;font-family:var(--mono);font-size:9px;
+  letter-spacing:.08em;color:#4C5146;
+}
+.fac-card .gate i{display:inline-block;width:4px;height:4px;border-radius:50%;background:var(--lime-deep);margin-right:6px;vertical-align:middle;}
+.fac-card.is-gate{background:var(--dark);border-color:#263026;}
+.fac-card.is-gate .no{color:#899386;}
+.fac-card.is-gate h3{color:var(--white);}
+.fac-card.is-gate p{color:#A6B1A3;}
+.fac-card.is-gate .gate{color:var(--lime);}
+.fac-card.is-gate .gate i{background:var(--lime);}
+
+.fac-row{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:14px;}
+.fac-note{border:1px solid var(--line);border-radius:6px;padding:20px 22px;background:rgba(251,250,244,.55);}
+.fac-note h4{margin:0 0 8px;font-size:15px;letter-spacing:-.02em;}
+.fac-note p{margin:0;font-size:12.5px;line-height:1.8;color:var(--muted);}
+
+.fac-chat{
+  margin-top:14px;display:grid;grid-template-columns:1fr 1.02fr;gap:34px;align-items:center;
+  background:var(--dark);color:var(--white);border-radius:10px;padding:30px 32px;
+  position:relative;overflow:hidden;
+}
+.fac-chat::after{
+  content:"";position:absolute;right:-70px;bottom:-130px;width:260px;height:260px;border-radius:50%;
+  background:radial-gradient(circle,rgba(201,255,74,.16),rgba(201,255,74,0) 70%);pointer-events:none;
+}
+.fac-chat-copy{position:relative;z-index:1;}
+.fac-chat-copy .k{font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:#929D90;}
+.fac-chat-copy h3{font-size:26px;line-height:1.22;letter-spacing:-.04em;margin:14px 0 10px;color:var(--white);}
+.fac-chat-copy p{font-size:13px;line-height:1.85;color:#A6B1A3;margin:0;max-width:430px;}
+.fac-chat-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;}
+.fac-chat-tags span{
+  font-family:var(--mono);font-size:9px;letter-spacing:.08em;
+  border:1px solid #3A453A;border-radius:999px;padding:5px 9px;color:var(--lime);
+}
+.fac-demo{
+  position:relative;z-index:1;display:flex;flex-direction:column;gap:9px;
+  background:#11160F;border:1px solid #263026;border-radius:8px;padding:18px;
+}
+.fac-demo .msg{max-width:88%;font-size:12px;line-height:1.65;padding:9px 12px;border-radius:8px;}
+.fac-demo .me{align-self:flex-end;background:#232C22;border:1px solid #2E392D;color:#E8EEE4;}
+.fac-demo .bot{align-self:flex-start;background:#0E130E;border:1px solid #232D22;color:#C9D3C5;}
+.fac-demo .meta{align-self:flex-start;font-family:var(--mono);font-size:9px;letter-spacing:.06em;color:#6F7D6D;}
+
 /* ===== 响应式 ===== */
 @media (max-width:1080px){
   .hero-inner{grid-template-columns:1fr;gap:44px;}
@@ -849,6 +905,10 @@ h2{font-size:clamp(36px,4.4vw,60px);line-height:1.1;letter-spacing:-.05em;font-w
   .b6 .local-tags{justify-content:flex-start;}
   .use-grid{grid-template-columns:1fr;}
   .use-card{min-height:0;padding:22px;}
+  .fac-grid{grid-template-columns:1fr;}
+  .fac-card{min-height:0;padding:20px;}
+  .fac-chat{padding:22px;}
+  .fac-chat-copy h3{font-size:22px;}
   .edition-grid{grid-template-columns:1fr;gap:12px;margin-top:34px;}
   .edition{min-height:0;padding:24px;}
   .edition-head{margin-bottom:30px;}
@@ -1218,7 +1278,7 @@ document.addEventListener('DOMContentLoaded', function () {
 <meta property="og:site_name" content="autoloop-goal" />
 <meta property="og:type" content="website" />
 <meta property="og:title" content="autoloop-goal — 让 AI 干活，不再漂移" />
-<meta property="og:description" content="给目标，Agent 执行，脚本先验，文件核对，最后由你拍板。" />
+<meta property="og:description" content="目标带证据落地；软件工厂把 issue 变成工单，六段流水线，道道有人把关。" />
 <meta property="og:url" content="https://zhoubaochen.github.io/agent-autoloop-site/zh/" />
 <meta property="og:image" content="https://zhoubaochen.github.io/agent-autoloop-site/assets/og-card.png" />
 <meta property="og:image:type" content="image/png" />
@@ -1227,7 +1287,7 @@ document.addEventListener('DOMContentLoaded', function () {
 <meta property="og:image:alt" content="autoloop-goal — AI agent goal execution and acceptance workbench" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="autoloop-goal — 让 AI 干活，不再漂移" />
-<meta name="twitter:description" content="给目标，Agent 执行，脚本先验，文件核对，最后由你拍板。" />
+<meta name="twitter:description" content="目标带证据落地；软件工厂把 issue 变成工单，六段流水线，道道有人把关。" />
 <meta name="twitter:image" content="https://zhoubaochen.github.io/agent-autoloop-site/assets/og-card.png" />
 <script type="application/ld+json">
 {
@@ -1238,11 +1298,11 @@ document.addEventListener('DOMContentLoaded', function () {
   "applicationCategory": "DeveloperApplication",
   "applicationSubCategory": "AI agent orchestration",
   "operatingSystem": "Windows, macOS, Linux",
-  "description": "autoloop-goal 是一个 AI Agent 目标执行与验收工作台。给目标，Agent 执行，脚本先验，文件核对，可选复核，最后由你拍板。",
+  "description": "autoloop-goal 是一个跑在本机的 AI 交付工作台：目标带证据落地，软件工厂把 issue 变成工单，走设计、开发、人工审过的测试、CI 与合并，最后由你拍板。",
   "url": "https://zhoubaochen.github.io/agent-autoloop-site/zh/",
   "downloadUrl": "https://github.com/Zhoubaochen/autoloop-goal",
   "codeRepository": "https://github.com/Zhoubaochen/autoloop-goal",
-  "softwareVersion": "0.20.14",
+  "softwareVersion": "0.22.58",
   "license": "https://opensource.org/licenses/MIT",
   "offers": {
     "@type": "Offer",
@@ -1262,7 +1322,7 @@ document.addEventListener('DOMContentLoaded', function () {
 <div class="topbar">
   <div class="wrap topbar-inner">
     <span class="dot"></span>
-    <span>autoloop-goal v0.20.14 · 界面与日志支持中英双语</span>
+    <span>autoloop-goal v0.22.58 · 软件工厂、issue 驱动工单、会话可终止</span>
     <a href="#product"><span>看看它怎么跑</span> <span>→</span></a>
   </div>
 </div>
@@ -1282,6 +1342,7 @@ document.addEventListener('DOMContentLoaded', function () {
       <a href="#demo" data-umami-event="demo_click" data-umami-event-position="nav">演示</a>
       <a href="#how">工作方式</a>
       <a href="#features">能力</a>
+      <a href="#factory">软件工厂</a>
       <a href="#usecases">场景</a>
       <a href="#editions">版本</a>
       <a href="#story">文章</a>
@@ -1306,7 +1367,7 @@ document.addEventListener('DOMContentLoaded', function () {
       <div class="hero-copy" data-reveal>
       <div class="eyebrow mono"><span class="eyebrow-line"></span><span>Agent 执行与验收</span></div>
       <h1>让 AI 干活，<br><span class="mark">不再漂移。</span></h1>
-      <p class="hero-sub">autoloop-goal 是一个<strong>目标执行与验收工作台</strong>。你给目标，Agent 在后台执行；脚本先验，文件核对，可选复核；最后由你看到证据再拍板。</p>
+      <p class="hero-sub">autoloop-goal 是一个<strong>目标执行与验收工作台</strong>。你给目标，Agent 在后台执行；脚本先验，文件核对，可选复核；最后由你看到证据再拍板。0.22 又加了软件工厂：issue 变成工单，走的是同一套关卡。</p>
     </div>
       <div class="hero-aside" data-reveal data-delay="80">
       <div class="hero-cta">
@@ -1615,10 +1676,86 @@ document.addEventListener('DOMContentLoaded', function () {
   </div>
 </section>
 
+<!-- ===== 软件工厂 ===== -->
+<section class="sec" id="factory">
+  <div class="wrap">
+    <div class="sec-label" data-reveal><span class="idx">04</span><span class="line"></span><span class="mono">软件工厂</span></div>
+    <h2 data-reveal>issue 进来，<br>分支合并出去。</h2>
+    <p class="sec-intro" data-reveal>0.22 在目标循环旁边加了一条软件工厂流水线：Gitee、GitHub 或表格里的 issue 变成工单，工单走六段，每道关都有人签字，每一轮都留下能翻的 diff。</p>
+    <div class="fac-grid">
+      <article class="fac-card" data-reveal>
+        <span class="no">01 / 接单</span>
+        <h3>issue 变成工单</h3>
+        <p>从 Gitee、GitHub、表格拉取。负责人和 issue 状态落进工单自己的栏位，源头归谁、状态怎么变的，一眼看得见。</p>
+        <div class="gate"><i></i><span>源头可追</span></div>
+      </article>
+      <article class="fac-card" data-reveal data-delay="50">
+        <span class="no">02 / 设计</span>
+        <h3>先出方案再动代码</h3>
+        <p>Agent 先读仓库，写清范围和要改的文件；工单上没有方案，就不开始写。</p>
+        <div class="gate"><i></i><span>范围留痕</span></div>
+      </article>
+      <article class="fac-card" data-reveal data-delay="100">
+        <span class="no">03 / 开发</span>
+        <h3>在独立分支上改</h3>
+        <p>每轮记下改了哪些文件、增删多少行，以及背后的 Agent 日志——一张工单可以跑很多轮。</p>
+        <div class="gate"><i></i><span>每轮 diffstat</span></div>
+      </article>
+      <article class="fac-card is-gate" data-reveal>
+        <span class="no">04 / 测试 · 人工把关</span>
+        <h3>用例先审，再让 Agent 跑</h3>
+        <p>先生成测试用例列表，人看完、改完、确认了，Agent 才执行。写代码的 Agent 不给自己判分。</p>
+        <div class="gate"><i></i><span>审过才跑</span></div>
+      </article>
+      <article class="fac-card" data-reveal data-delay="50">
+        <span class="no">05 / CI</span>
+        <h3>看检查结果，不靠感觉</h3>
+        <p>仓库检查按脚本跑。红了就留着日志、挡住合并，没有「我看着还行」。</p>
+        <div class="gate"><i></i><span>日志留存</span></div>
+      </article>
+      <article class="fac-card" data-reveal data-delay="100">
+        <span class="no">06 / 合并</span>
+        <h3>绿了，再由你决定</h3>
+        <p>检查通过且你点头才合并；合并之后，每一轮的证据都还留在工单上。</p>
+        <div class="gate"><i></i><span>人工签字</span></div>
+      </article>
+    </div>
+
+    <div class="fac-row">
+      <article class="fac-note" data-reveal>
+        <h4>issue 双向同步</h4>
+        <p>负责人、issue 状态同步进工单；源头的描述改动会跟着更新，已关闭、已合并的也同步——不留过期副本。</p>
+      </article>
+      <article class="fac-note" data-reveal data-delay="60">
+        <h4>每一轮可度量</h4>
+        <p>工单来源、每轮改动行数、各阶段平均耗时，以及返工：平均轮次、重跑率、CI 没过、复核打回、用例退回。</p>
+      </article>
+      <article class="fac-note" data-reveal data-delay="120">
+        <h4>没有人给自己判分</h4>
+        <p>先脚本，再可选的只读复核，最后是人。写代码的 Agent 不给自己签字。</p>
+      </article>
+    </div>
+
+    <div class="fac-chat" data-reveal>
+      <div class="fac-chat-copy">
+        <span class="k">04.1 / 会话</span>
+        <h3>一句话就能办。</h3>
+        <p>建单、跑一轮、同步 issue、问哪卡住了，一句话。回复边生成边出，每条带时间和耗时；跑偏的一轮能当场终止，不用干等它跑完。</p>
+        <div class="fac-chat-tags"><span>流式输出</span><span>时间 + 耗时</span><span>随时终止</span></div>
+      </div>
+      <div class="fac-demo" aria-hidden="true">
+        <div class="msg me">同步 gitee 的 issue，再把 t_12 跑一轮</div>
+        <div class="msg bot">已同步 3 条 issue · 负责人 张三 · 状态 open → 正在跑 t_12，第 2 轮…</div>
+        <div class="meta">17:29 · 1.6 秒 · ■ 已由你终止</div>
+      </div>
+    </div>
+  </div>
+</section>
+
 <!-- ===== 场景 ===== -->
 <section class="sec" id="usecases">
   <div class="wrap">
-    <div class="sec-label" data-reveal><span class="idx">04</span><span class="line"></span><span class="mono">适用场景</span></div>
+    <div class="sec-label" data-reveal><span class="idx">05</span><span class="line"></span><span class="mono">适用场景</span></div>
     <h2 data-reveal>可验收的目标，<br>不限于代码。</h2>
     <p class="sec-intro" data-reveal>只要一件事能被描述成目标、能被检查、需要人来拍板，它就可以进入 autoloop-goal。</p>
     <div class="use-grid">
@@ -1675,7 +1812,7 @@ document.addEventListener('DOMContentLoaded', function () {
 <!-- ===== 两个版本 ===== -->
 <section class="sec" id="editions">
   <div class="wrap">
-    <div class="sec-label" data-reveal><span class="idx">05</span><span class="line"></span><span class="mono">版本选择</span></div>
+    <div class="sec-label" data-reveal><span class="idx">06</span><span class="line"></span><span class="mono">版本选择</span></div>
     <h2 data-reveal>社区版自己跑。<br>团队版<em class="hl-lime">一起跑</em>。</h2>
     <p class="sec-intro" data-reveal>同一个目标引擎，两种交付方式。个人从社区版开始；需要成员、角色和席位时，再申请团队版。</p>
     <div class="edition-grid" data-reveal>
@@ -1817,6 +1954,7 @@ document.addEventListener('DOMContentLoaded', function () {
           <a href="#product">产品</a>
           <a href="#how">工作方式</a>
           <a href="#features">能力</a>
+          <a href="#factory">软件工厂</a>
           <a href="#usecases">场景</a>
           <a href="#editions">版本</a>
         </div>
@@ -2058,8 +2196,50 @@ document.addEventListener('DOMContentLoaded', function () {
 /* ===== 中英文切换 ===== */
 (function(){
   var I18N = {
-  "autoloop-goal — 让 AI 干活，不再漂移": "autoloop-goal — Make AI work, without drift.",
-  "autoloop-goal v0.20.14 · 界面与日志支持中英双语": "autoloop-goal v0.20.14 · Bilingual UI and logs",
+  /* ===== 0.22 软件工厂 ===== */
+  "软件工厂": "Factory",
+  "issue 进来，": "Issues in.",
+  "分支合并出去。": "Merged branches out.",
+  "0.22 在目标循环旁边加了一条软件工厂流水线：Gitee、GitHub 或表格里的 issue 变成工单，工单走六段，每道关都有人签字，每一轮都留下能翻的 diff。": "0.22 adds a software factory beside the goal loop: issues from Gitee, GitHub, or a spreadsheet become tickets. A ticket walks six stages, every gate has a human signature, and every round leaves a diff you can open.",
+  "01 / 接单": "01 / Intake",
+  "issue 变成工单": "Issues become tickets",
+  "从 Gitee、GitHub、表格拉取。负责人和 issue 状态落进工单自己的栏位，源头归谁、状态怎么变的，一眼看得见。": "Pulled from Gitee, GitHub, or a spreadsheet. Owner and issue status land in the ticket's own fields, so you can see who owns the source and how its state moved.",
+  "源头可追": "Source traceable",
+  "02 / 设计": "02 / Design",
+  "先出方案再动代码": "Plan first, then code",
+  "Agent 先读仓库，写清范围和要改的文件；工单上没有方案，就不开始写。": "The Agent reads the repo first and writes down the scope and the files it will touch. No plan on the ticket, no code written.",
+  "范围留痕": "Scope on record",
+  "03 / 开发": "03 / Develop",
+  "在独立分支上改": "Work on its own branch",
+  "每轮记下改了哪些文件、增删多少行，以及背后的 Agent 日志——一张工单可以跑很多轮。": "Each round records which files changed, how many lines went in or out, and the Agent log behind it — one ticket can run many rounds.",
+  "每轮 diffstat": "Per-round diffstat",
+  "04 / 测试 · 人工把关": "04 / Test · human gate",
+  "用例先审，再让 Agent 跑": "Review the cases, then let the Agent run",
+  "先生成测试用例列表，人看完、改完、确认了，Agent 才执行。写代码的 Agent 不给自己判分。": "A test case list comes first; a person reads it, edits it, confirms it, and only then does the Agent execute. The Agent that writes the code does not grade itself.",
+  "审过才跑": "Approved, then run",
+  "看检查结果，不靠感觉": "Check results, not vibes",
+  "仓库检查按脚本跑。红了就留着日志、挡住合并，没有「我看着还行」。": "Repo checks run as scripts. If they go red, the log stays and the merge is blocked — no looks-fine-to-me.",
+  "日志留存": "Logs kept",
+  "06 / 合并": "06 / Merge",
+  "绿了，再由你决定": "Green, then it's your call",
+  "检查通过且你点头才合并；合并之后，每一轮的证据都还留在工单上。": "Merge only when checks pass and you say yes; after the merge, every round's evidence stays on the ticket.",
+  "人工签字": "Human sign-off",
+  "issue 双向同步": "Two-way issue sync",
+  "负责人、issue 状态同步进工单；源头的描述改动会跟着更新，已关闭、已合并的也同步——不留过期副本。": "Owner and issue status sync into the ticket; description edits upstream follow along, and closed or merged issues sync too — no stale copies.",
+  "每一轮可度量": "Every round measurable",
+  "工单来源、每轮改动行数、各阶段平均耗时，以及返工：平均轮次、重跑率、CI 没过、复核打回、用例退回。": "Ticket source, lines changed per round, average time per stage, and rework: average rounds, rerun rate, CI failures, review send-backs, rejected cases.",
+  "没有人给自己判分": "Nothing grades itself",
+  "先脚本，再可选的只读复核，最后是人。写代码的 Agent 不给自己签字。": "Scripts first, an optional read-only review next, a person last. The Agent that writes the code does not sign off on it.",
+  "04.1 / 会话": "04.1 / Chat",
+  "一句话就能办。": "Say it in one sentence.",
+  "建单、跑一轮、同步 issue、问哪卡住了，一句话。回复边生成边出，每条带时间和耗时；跑偏的一轮能当场终止，不用干等它跑完。": "Open a ticket, run a round, sync issues, ask where it's stuck — one sentence. Replies stream in, each stamped with time and duration, and a run that goes sideways can be stopped right there instead of waiting it out.",
+  "流式输出": "Streaming",
+  "时间 + 耗时": "Time + duration",
+  "随时终止": "Stop anytime",
+  "同步 gitee 的 issue，再把 t_12 跑一轮": "sync issues from gitee, then run t_12",
+  "已同步 3 条 issue · 负责人 张三 · 状态 open → 正在跑 t_12，第 2 轮…": "Synced 3 issues · owner 张三 · status open → running t_12, round 2…",
+  "17:29 · 1.6 秒 · ■ 已由你终止": "17:29 · 1.6s · ■ stopped by you",  "autoloop-goal — 让 AI 干活，不再漂移": "autoloop-goal — Make AI work, without drift.",
+  "autoloop-goal v0.22.58 · 软件工厂、issue 驱动工单、会话可终止": "autoloop-goal v0.22.58 · Software factory, issue-driven tickets, stoppable runs",
   "看看它怎么跑": "See how it runs",
   "产品": "Product",
   "工作方式": "How it works",
@@ -2073,7 +2253,7 @@ document.addEventListener('DOMContentLoaded', function () {
   "不再漂移。": "without drift.",
   "autoloop-goal 是一个": "autoloop-goal is a",
   "目标执行与验收工作台": "goal execution and acceptance workbench",
-  "。你给目标，Agent 在后台执行；脚本先验，文件核对，可选复核；最后由你看到证据再拍板。": ". You set the goal; the Agent executes in the background. Scripts verify first, files are checked, optional review follows, and you make the final call after seeing the evidence.",
+  "。你给目标，Agent 在后台执行；脚本先验，文件核对，可选复核；最后由你看到证据再拍板。0.22 又加了软件工厂：issue 变成工单，走的是同一套关卡。": ". You set the goal; the Agent executes in the background. Scripts verify first, files are checked, optional review follows, and you make the final call after seeing the evidence. 0.22 adds a software factory on top: issues become tickets, and tickets walk the same gates.",
   "看它怎么跑": "See how it runs",
   "查看快速开始": "View quick start",
   "本地优先": "Local-first",
@@ -2260,7 +2440,7 @@ document.addEventListener('DOMContentLoaded', function () {
   "定时表单检查、日志巡检、文件变化监听，长期跑也不烧 token。": "Scheduled form checks, log scans, and file watchers run indefinitely without burning tokens.",
   "命令型 Agent 和 Mock Agent，": "Command and Mock Agents,",
   "不花 token 也能跑。": "zero-token execution.",
-  "autoloop-goal 是一个 AI Agent 目标执行与验收工作台。给目标，Agent 执行，脚本先验，文件核对，可选复核，最后由你拍板。": "autoloop-goal is an AI Agent goal execution and acceptance workbench. You set the goal, the Agent executes, scripts verify first, files are checked, optional review follows, and you make the final call.",
+  "autoloop-goal 是一个跑在本机的 AI 交付工作台：目标带证据落地，软件工厂把 issue 变成工单，走设计、开发、人工审过的测试、CI 与合并，最后由你拍板。": "autoloop-goal is an AI Agent goal execution and acceptance workbench. You set the goal, the Agent executes, scripts verify first, files are checked, optional review follows, and you make the final call.",
   "已复制": "Copied",
   "公众号文章阅读量提升": "WeChat article readership growth",
   "第 4 / 4 轮": "Round 4 / 4",
